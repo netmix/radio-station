@@ -405,7 +405,8 @@ We recommend you test these on a Staging site (or a development copy of your liv
 == Changelog ==
 
 = 2.7.3 =
-* Updated: Freemius SDK (2.13.1)
+* Updated: Freemius SDK (2.13.5)
+* Updated: Plugin Panel (1.3.9)
 * Fixed: Early capability settings check (external plugin compat)
 * Fixed: Apply filter to check host/producer users still exist
 * Fixed: Override Specials data linked show meta
