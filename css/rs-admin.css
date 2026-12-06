@@ -2,12 +2,11 @@
 /* ---------------------------------------- */
 
 
-
 /* ========================
    CSS Variables
    ======================== */
 
-.toplevel_page_radio-station #pagewrap {
+#pagewrap {
 	--rs-brand:          rgb(191, 0, 61);
 	--rs-brand-dark:     rgb(152, 0, 49);
 	--rs-brand-light:    rgb(253, 240, 244);
@@ -32,6 +31,16 @@
    Page Wrapper
    ======================== */
 
+.toplevel_page_radio-station #pagewrap .plugins-settings-page-title,
+.toplevel_page_radio-station #pagewrap .plugins-settings-page-version {
+	display: none;
+}
+
+.toplevel_page_radio-station #pagewrap .plugin-settings-page-icon {
+	height: 100px;
+	width: auto;
+}
+
 .toplevel_page_radio-station #pagewrap {
 	font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
 	font-size: 13px;
@@ -48,7 +57,7 @@
 .toplevel_page_radio-station #pagewrap #settings-tab-buttons {
 	list-style: none !important;
 	margin: 0 !important;
-	padding: 6 12px !important;
+	padding: 3px 12px !important;
 	display: flex !important;
 	flex-wrap: wrap;
 	gap: 0;
@@ -68,12 +77,13 @@
 	color: var(--rs-text-secondary) !important;
 	cursor: pointer;
 	border: none !important;
-	border-bottom: 2px solid transparent !important;
+	border-bottom: 3px solid transparent !important;
 	border-radius: 0 !important;
 	background: transparent !important;
 	box-shadow: none !important;
 	transition: color 0.15s;
 	line-height: 1.4;
+	min-width: 50px;
 }
 
 .toplevel_page_radio-station #pagewrap #settings-tab-buttons li.settings-tab-button:hover {
@@ -139,8 +149,9 @@
 }
 
 .toplevel_page_radio-station #pagewrap tr.setting-section h3 {
-	font-size: 16px !important;
+	font-size: 17px !important;
 	font-weight: 600 !important;
+	font-variant: small-caps;
 	color: var(--rs-text-primary) !important;
 	margin: 5px 0 0 0 !important;
 	padding: 0 0 0 10px !important;
@@ -152,11 +163,10 @@
 /* ========================
    Setting Rows
    ======================== */
-
 .toplevel_page_radio-station #pagewrap #wrapbox td {
 	font-size: 13px;
 	color: var(--rs-text-primary);
-	vertical-align: middle;
+	vertical-align: top;
 	padding: 7px 20px !important;
 }
 
@@ -310,8 +320,8 @@
 
 .toplevel_page_radio-station #pagewrap .button-secondary.settings-button:hover,
 .toplevel_page_radio-station #pagewrap input[type="button"].button-secondary:hover {
-	background: var(--rs-gray-100) !important;
-	color: var(--rs-text-primary) !important;
+	background: var(--rs-brand-border) !important;
+	color: var(--rs-brand) !important;
 }
 
 .toplevel_page_radio-station #pagewrap a.button-primary {

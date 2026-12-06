@@ -6,7 +6,7 @@ Plugin Name: Radio Station
 Plugin URI: https://radiostation.pro/radio-station
 Description: Adds Show pages, DJ role, playlist and on-air programming functionality to your site.
 Author: Tony Zeoli, Tony Hayes
-Version: 2.8.0
+Version: 2.7.2.2
 Requires at least: 3.3.1
 Text Domain: radio-station
 Domain Path: /languages
@@ -224,6 +224,8 @@ $options = radio_station_plugin_options();
 // ----------------------
 // 2.3.0: added plugin loader settings
 // 2.4.0.8: use RADIO_STATION_SLUG constant
+// 2.7.3: remove donate and share args
+// 2.7.3: add more specific author URL
 
 // --- settings array ---
 $settings = array(
@@ -237,9 +239,10 @@ $settings = array(
 	'parentmenu'   => RADIO_STATION_SLUG,
 	'home'         => RADIO_STATION_HOME_URL,
 	'docs'         => RADIO_STATION_DOCS_URL,
+	'author_url'   => RADIO_STATION_HOME_URL . 'about/',
 	'support'      => 'https://github.com/netmix/radio-station/issues/',
-	'share'        => RADIO_STATION_HOME_URL . '#share',
-	'donate'       => 'https://patreon.com/radiostation',
+	// 'share'        => RADIO_STATION_HOME_URL . '#share',
+	// 'donate'       => 'https://patreon.com/radiostation',
 	'readme'       => false,
 	'settingsmenu' => false,
 
@@ -260,11 +263,14 @@ $settings = array(
 	// 2.4.0.3: set Pro details and Upgrade links
 	// 2.4.0.4: change upgrade_link to -upgrade
 	// 2.5.6: added affiliation selected key
+	// 2.7.3: change pro_link to features page
+	// 2.7.3: add docs_link for thickbox docs
 	'freemius_id'  => '4526',
 	'freemius_key' => 'pk_aaf375c4fb42e0b5b3831e0b8476b',
 	'hasplans'     => $plan_options['has_plans'],
 	'upgrade_link' => add_query_arg( 'page', RADIO_STATION_SLUG . '-pricing', admin_url( 'admin.php' ) ),
-	'pro_link'     => RADIO_STATION_PRO_URL . 'pricing/',
+	'pro_link'     => RADIO_STATION_PRO_URL . 'features/',
+	'docs_link'    => add_query_arg( 'action', 'radio_doc_page', admin_url( 'admin-ajax.php' ) ),
 	'hasaddons'    => $plan_options['has_addons'],
 	'addons_link'  => add_query_arg( 'page', RADIO_STATION_SLUG . '-addons', admin_url( 'admin.php' ) ),
 	'plan'         => $plan_options['plan_type'],
@@ -831,13 +837,14 @@ function radio_station_print_missed_footer_resources() {
 // Debug Queued Resources
 // ----------------------
 // 2.7.1: added for debugging weird footer enqueue bugs
+// 2.7.2: added extra priorities for improved debugging
 add_action( 'wp_footer', 'radio_station_debug_queued_resources', 9 );
+add_action( 'wp_footer', 'radio_station_debug_queued_resources', 11 );
 add_action( 'wp_footer', 'radio_station_debug_queued_resources', 21 );
 function radio_station_debug_queued_resources() {
 
-	global $wp_styles, $wp_scripts;
-
-    if ( isset( $_REQUEST['rs-debug-styles'] ) && is_a( $wp_styles, 'WP_Styles' ) ) { 
+    if ( isset( $_REQUEST['rs-debug-styles'] ) && is_a( $wp_styles, 'WP_Styles' ) ) {
+    	global $wp_styles;
 		echo '<span style="display:none;">Style Print Queue: ' . "\n";
 		foreach ( $wp_styles->registered as $handle => $style ) {
 			if ( wp_style_is( $handle, 'queue' ) && !wp_style_is( $handle, 'done' ) ) {
@@ -848,6 +855,7 @@ function radio_station_debug_queued_resources() {
     }
 
 	if ( isset( $_REQUEST['rs-debug-scripts'] ) && is_a( $wp_scripts, 'WP_Scripts' ) ) {
+		global $wp_scripts;
 		echo '<span style="display:none;">Script Print Queue: ' . "\n";
 		foreach ( $wp_scripts->registered as $handle => $script ) {
 			if ( wp_script_is( $handle, 'queue' ) && !wp_script_is( $wp_script_is, 'done' ) ) {

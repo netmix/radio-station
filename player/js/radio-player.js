@@ -51,7 +51,10 @@ function radio_player_check_format(data) {
 
 	if (radio_player.debug) {console.log(data);}
 	script = false; scripts = radio_player.scripts;
-	url = data.url; fallback = data.fallback; format = fformat = '';
+	url = data.url; fallback = data.fallback;
+	url = url.replaceAll('&amp;','&'); fallback = fallback.replaceAll('&amp;','&');
+	
+	format = fformat = '';
 	if (typeof data.format != 'undefined') {format = data.format.toLowerCase();}
 	if (typeof data.fformat != 'undefined') {fformat = data.fformat.toLowerCase();}
 
@@ -729,14 +732,17 @@ function radio_player_volume_slider(instance, volume) {
 		sliderbg = jQuery(this).find('.rp-volume-slider-bg');
 		thumb = jQuery(this).find('.rp-volume-thumb');
 		if (slider.length) {
-			sliderbg.hide(); slider.val(volume); swidth = slider.width();
+			bgbefore = sliderbg.width(); sliderbg.hide();
+			slider.val(volume); swidth = slider.width();
 			thumb.show(); twidth = thumb.width(); thumb.hide();
 			mwidth = parseInt(sliderbg.css('margin-left').replace('px',''));
-			bgwidth = parseInt((swidth - twidth) * (volume / 100)) - mwidth;
+			/* 2.7.3: adjust slider background width calculation - mwidth */
+			bgwidth = parseInt((swidth - (twidth/2)) * (volume / 100));
 			sliderbg.attr('style', 'width: '+bgwidth+'px !important;').show();
-			/* if (radio_player.debug) {
-				newwidth = parseInt(sliderbg.css('width')); console.log('Volume Slider BF: Slider '+swidth+' : Thumb '+twidth+' : Margin '+mwidth+' : BG '+bgwidth+' : Now '+newwidth);
-			} */
+			if (radio_player.debug) {
+				newwidth = parseInt(sliderbg.css('width'));
+				console.log('Volume Slider BG: Volume '+volume+' - Slider '+swidth+' - Thumb '+twidth+' - LMargin '+mwidth+' - Before '+bgbefore+' - Now '+newwidth);
+			}
 			if (volume == 0) {jQuery(this).addClass('minned');} else {jQuery(this).removeClass('minned');}
 			if (volume == 100) {jQuery(this).addClass('maxed');} else {jQuery(this).removeClass('maxed');}	
 		}
@@ -1419,7 +1425,8 @@ jQuery(document).ready(function() {
 	});
 
 	/* --- bind volume slider background changes --- */
-	jQuery('.rp-volume-slider').on('mousemove', function() {
+	/* 2.7.3: changed from mousemove to input trigger */
+	jQuery('.rp-volume-slider').on('input', function() {
 		container = jQuery(this).closest('.radio-container, .rp-container');
 		instance = container.attr('data-instance');
 		volume = parseInt(jQuery(this).val());
@@ -1510,7 +1517,7 @@ jQuery(document).ready(function() {
 	}, false);
 
 	/* --- pause on media elements player play --- */
-	jQuery('audio.mejs__player').on('play', function(e) {
+	jQuery('audio.mejs__player, audio.wp-audio-shortcode').on('play', function(e) {
 		if (!radio_player.settings.singular) {return;}
 		jQuery('.radio-container').each(function() {
 			instance = jQuery(this).attr('data-instance');
@@ -1522,7 +1529,7 @@ jQuery(document).ready(function() {
 	/* --- pause media elements on player play --- */
 	document.addEventListener('rp-play', function(e) {
 		if (!radio_player.settings.singular) {return;}
-		jQuery('audio.mejs__player').each(function() {
+		jQuery('audio.mejs__player, audio.wp-audio-shortcode').each(function() {
 			el = jQuery(this)[0];
 			if (!el.paused) {
 				el.pause();
@@ -1530,6 +1537,20 @@ jQuery(document).ready(function() {
 			}
 		});
 	}, false);
+	
+	/* --- Screen Wake Lock --- */
+	let radio_player_wakelock = null;
+	async function radio_player_request_wakelock() {
+	  try {radio_player_wakelock = await navigator.wakeLock.request('screen');} catch (err) {}
+	}
+	async function radio_player_release_wakelock() {
+		if (radio_player_wakelock) {
+			try {await radio_player_wakelock.release(); radio_player_wakelock = null;} catch (err) {}
+		}
+	}
+	document.addEventListener('rp-playing', radio_player_request_wakelock);
+	document.addEventListener('rp-pause', radio_player_release_wakelock);
+	document.addEventListener('rp-stop', radio_player_release_wakelock);
 	
 });
 

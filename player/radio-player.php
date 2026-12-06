@@ -1447,7 +1447,7 @@ function radio_player_sanitize_shortcode_values() {
 	// 2.5.0: added block attribute
 	// 2.5.18: added audio5 script option
 	// 2.5.18: added ptheme key for theme conflict fix
-	// TODO: handle meta and showmeta keys ?
+	// TODO: handle meta and showmeta keys (arrays) ?
 	$keys = array(
 		'url'        => 'url',
 		'title'	     => 'text',
@@ -3558,9 +3558,10 @@ function radio_player_control_styles( $instance, $overrides = false ) {
 	// 2.4.0.4: added no border style to range input (border added on some themes)
 	// 2.5.0: added input height 100% to fix vertical slider alignment
 	// 2.5.18: remove .rp-volume-controls selector
+	// 2.7.3: move z-index from thumb and add position relative
 	$css .= "/* Range Input */
 " . esc_attr( $container ) . " input[type=\"range\"] {";
-	$css .= "height: 100%; margin: 0; background-color: transparent; vertical-align: middle; -webkit-appearance: none; border: none;}
+	$css .= "height: 100%; margin: 0; background-color: transparent; vertical-align: middle; -webkit-appearance: none; border: none; z-index: 2; position: relative;}
 " . esc_attr( $container ) . " input[type=\"range\"]:focus {outline: none; box-shadow: none;}
 " . esc_attr( $container ) . " input[type=\"range\"]::-moz-focus-inner,
 " . esc_attr( $container ) . " input[type=\"range\"]::-moz-focus-outer {outline: none; box-shadow: none;}" . "\n";
@@ -3587,19 +3588,20 @@ function radio_player_control_styles( $instance, $overrides = false ) {
 
 	// --- Slider Range Thumb ---
 	// 2.5.10: fix to slider range thumb border radius (for default circle buttons)
+	// 2.7.3: move unapplied z-index to main range element
 	$css .= "/* Range Thumb */
 " . esc_attr( $container ) . " input[type=\"range\"]::-webkit-slider-thumb {
 	width: 18px; height: 18px; cursor: pointer; background: rgba(128, 128, 128, 1);
-	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2;
+	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px;
 	margin-top: -4.5px; -webkit-appearance: none;
 }
 " . esc_attr( $container ) . " input[type=\"range\"]::-moz-range-thumb {
 	width: 18px; height: 18px; cursor: pointer; background: rgba(128, 128, 128, 1);
-	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2;
+	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px;
 }
 " . esc_attr( $container ) . " input[type=\"range\"]::-ms-thumb {
 	width: 18px; height: 18px; cursor: pointer; background: rgba(128, 128, 128, 1);
-	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2; margin-top: 0px; 
+	border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; margin-top: 0px; 
 }
 " . esc_attr( $container ) . ".rounded input[type=\"range\"]::-webkit-slider-thumb {border-radius: 5px !important;}
 " . esc_attr( $container ) . ".square input[type=\"range\"]::-webkit-slider-thumb {border-radius: 0px !important;}

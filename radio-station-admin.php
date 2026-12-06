@@ -10,15 +10,25 @@ if ( !defined( 'ABSPATH' ) ) exit;
 // - Enqueue Admin Scripts
 // - Admin Style Fixes
 // - Filter Plugin Action Links
-// - Content Dashboard Admin Page
+// - Remove Plugin Header Rate Link
+// - Plugin Header Image URL
+// - Plugin Header Links
+// - Plugin Page Meta Menu
+// - Plugin Page Subpages
+// - Content Overview Page
+// - Dashboard Cards Panel
+// - AJAX: Freemius Optin
+// - Admin Notices Boxer
 // === Admin Menu ===
 // - Settings Page Capability Check
 // - Add Admin Menu and Submenu Items
 // - Fix to Expand Main Menu for Submenu Items
-// - Taxonomy Submenu Item Fix
+// - Admin Submenu Items Fix
 // - Fix to Redirect Plugin Settings Menu Link
 // - Display Import/Export Show Page
 // - Display Plugin Docs Page
+// - Output Plugin Page Docs
+// - AJAX: Plugin Docs Page
 // - Parse Markdown Doc File
 // x Display Playlist Export Page
 // === Update Notices ===
@@ -28,22 +38,24 @@ if ( !defined( 'ABSPATH' ) ) exit;
 // - Display Admin Update Notice
 // - Display Plugin Notice
 // - Get Plugin Notices
-// - AJAX Mark Notice Read
+// - AJAX: Mark Notice Read
 // === Admin Notices ===
+// - Admin Notice Action Iframe
 // - Plugin Settings Page Top
 // - Plugin Settings Page Bottom
 // - Directory Listing Offer Notice
-// - Launch Offer Notice
 // - Directory Listing Offer Content
+// - AJAX: Dismiss Listing Offer
+// - Launch Offer Notice
 // - Launch Offer Content
-// - Dismiss Free Listing Offer
+// - AJAX: Dismiss Launch Offer
 // - Plugin Takeover Announcement Notice
 // - Plugin Takeover Announcement Content
-// - Dismiss Plugin Takeover Announcement
+// - AJAX: Dismiss Announcement
 // - Show Shift Conflict Notice
 // - MailChimp Subscriber Form
-// - AJAX Record Subscriber
-// - AJAX Clear Notices
+// - AJAX: Record Subscriber
+// - AJAX: Clear Notices
 
 
 // -------------------
@@ -72,14 +84,6 @@ function radio_station_enqueue_admin_scripts() {
 	// --- enqueue admin styles ---
 	radio_station_enqueue_style( 'admin' );
 
-	// --- enqueue admin UI styles ---
-		$admin_ui_css = RADIO_STATION_DIR . '/css/radio-station-admin-ui.css';
-	if ( file_exists( $admin_ui_css ) ) {
-		$version = filemtime( $admin_ui_css );
-		wp_enqueue_style( 'rs-admin-ui', plugins_url( 'css/radio-station-admin-ui.css', RADIO_STATION_FILE ), array(), $version, 'all' );
-	}
-	
-
 	// 2.5.0: maybe enqueue pricing page styles
 	if ( isset( $_REQUEST['page'] ) && ( 'radio-station-pricing' == sanitize_text_field( $_REQUEST['page'] ) ) ) {
 		$style_url = plugins_url( 'freemius-pricing/freemius-pricing.css', RADIO_STATION_FILE );
@@ -90,52 +94,6 @@ function radio_station_enqueue_admin_scripts() {
 
 }
 
-// ---------------------------
-// Custom Admin Settings Header
-// ---------------------------
-// 2.7.1: the default settings-page-header table packs the "by author" line
-// and the Home/Docs/Support links into a single unlabeled <td> with no
-// filter wrapping it, so it can't be reshaped into a 3-column layout via
-// filters or CSS alone. Render our own header on admin_page_top (fires
-// before settings_header()) and hide the default table via CSS instead.
-add_action( 'radio_station_admin_page_top', 'radio_station_custom_admin_header' );
-function radio_station_custom_admin_header() {
-
-	$settings = $GLOBALS['radio_station'];
-
-	$logo_url = plugins_url( 'images/radio-station-original-logo-400x75.png', RADIO_STATION_FILE );
-	$rate_url = 'https://wordpress.org/support/plugin/' . $settings['wporgslug'] . '/reviews/#new-post';
-
-	echo '<div class="rs-admin-header">' . "\n";
-	echo '<div class="rs-admin-header-row">' . "\n";
-
-	// --- column 1: logo, authors, version ---
-	echo '<div class="rs-admin-header-col rs-admin-header-brand">' . "\n";
-	echo '<img class="rs-admin-header-logo" src="' . esc_url( $logo_url ) . '" alt="' . esc_attr__( 'Radio Station', 'radio-station' ) . '">' . "\n";
-	echo '<p class="rs-admin-header-authors">' . esc_html__( 'by', 'radio-station' ) . ' '
-		. '<a href="https://profiles.wordpress.org/tonyzeoli/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Tony Zeoli', 'radio-station' ) . '</a>, '
-		. '<a href="https://profiles.wordpress.org/majick777/" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Tony Hayes', 'radio-station' ) . '</a>'
-		. '</p>' . "\n";
-	echo '<span class="rs-admin-header-version">' . esc_html( 'v' . $settings['version'] ) . '</span>' . "\n";
-	echo '</div>' . "\n";
-
-	// --- column 2: Home / Docs / Support ---
-	echo '<div class="rs-admin-header-col rs-admin-header-links">' . "\n";
-	echo '<a href="' . esc_url( $settings['home'] ) . '" class="rs-header-link" target="_blank"><span class="dashicons dashicons-admin-home rs-action-icon"></span>' . esc_html__( 'Home', 'radio-station' ) . '</a>' . "\n";
-	echo '<a href="' . esc_url( $settings['docs'] ) . '" class="rs-header-link" target="_blank"><span class="dashicons dashicons-media-document rs-action-icon"></span>' . esc_html__( 'Docs', 'radio-station' ) . '</a>' . "\n";
-	echo '<a href="' . esc_url( $settings['support'] ) . '" class="rs-header-link" target="_blank"><span class="dashicons dashicons-sos rs-action-icon"></span>' . esc_html__( 'Support', 'radio-station' ) . '</a>' . "\n";
-	echo '</div>' . "\n";
-
-	// --- column 3: Rate / Share ---
-	echo '<div class="rs-admin-header-col rs-admin-header-actions">' . "\n";
-	echo '<a href="' . esc_url( $rate_url ) . '" class="rs-header-action-link" target="_blank"><span class="dashicons dashicons-star-filled rs-action-icon rs-icon-rate"></span>' . esc_html__( 'Rate on WordPress.org', 'radio-station' ) . '</a>' . "\n";
-	echo '<a href="' . esc_url( $settings['share'] ) . '" class="rs-header-action-link" target="_blank"><span class="dashicons dashicons-share rs-action-icon rs-icon-share"></span>' . esc_html__( 'Share the Plugin Love', 'radio-station' ) . '</a>' . "\n";
-	echo '</div>' . "\n";
-
-	echo '</div>' . "\n"; // .rs-admin-header-row
-
-	echo '</div>' . "\n"; // .rs-admin-header
-}
 // -----------------
 // Admin Style Fixes
 // -----------------
@@ -176,10 +134,35 @@ function radio_station_admin_styles() {
 // -----------------------
 add_action( 'radio_station_settings_scripts', 'radio_station_admin_settings_scripts' );
 function radio_station_admin_settings_scripts() {
+
+	// --- meta menu subpage switcher ---
+	// 2.7.3: added for plugin page subpages
+	echo "function radio_subpage(id) {
+		el = document.getElementById('meta-menu-item-'+id);
+		if (!el.classList.contains('active')) {
+			els = document.getElementsByClassName('meta-menu-item');
+			for (i = 0; i < els.length; i++) {els[i].classList.remove('active');}
+			el.classList.add('active');
+			els = document.getElementsByClassName('rs-subpage');
+			for (i = 0; i < els.length; i++) {els[i].style.display = 'none';}
+			document.getElementById('rs-subpage-'+id).style.display = '';
+		}
+	}" . "\n";
+	
+	// --- toggle panel ---
+	// TODO: save panel states via user cookie
+	echo "function radio_panel(id) {
+		el = document.getElementById('rs-panel-'+id);
+		active = el.classList.contains('active');
+		if (active) {el.classList.remove('active');} else {el.classList.add('active');}
+	}" . "\n";
+	
+	echo "function radio_open_panel(id) {document.getElementById('rs-panel-'+id).classList.add('active');}" . "\n";
+	echo "function radio_close_panel(id) {document.getElementById('rs-panel-'+id).classList.remove('active');}" . "\n";
 	
 	$free_images_url = plugins_url( 'player/images', RADIO_STATION_FILE );
 	$pro_images_url = defined( 'RADIO_STATION_PRO_FILE' ) ? plugins_url( 'images', RADIO_STATION_PRO_FILE ) : '';
-	
+
 	// --- custom CSS preview function ---
 	echo "function custom_css_preview(css) {
 		jQuery('.setting').each(function() {
@@ -316,20 +299,1198 @@ function radio_station_plugin_page_links( $links, $file ) {
 	return $links;
 }
 
-// ----------------------------
-// Content Dashboard Admin Page
-// ----------------------------
+// ------------------------------
+// Remove Plugin Header Rate Link
+// ------------------------------
+// 2.7.3: remove plugin rate link in plugin header
+add_filter( 'radio_station_rate_link', 'radio_station_remove_rate_link', 10, 2 );
+function radio_station_remove_rate_link( $rate_link, $args ) {
+	return false;
+}
+
+// -----------------------
+// Plugin Header Image URL
+// -----------------------
+add_filter( 'radio_station_settings_page_icon_url', 'radio_station_settings_page_icon_url' );
+function radio_station_settings_page_icon_url( $url ) {
+	$url = plugins_url( 'images/radio-station-header.png', RADIO_STATION_FILE );
+	return $url;
+}
+
+// -------------------
+// Plugin Header Links
+// -------------------
+add_filter( 'radio_station_plugin_admin_links', 'radio_station_plugin_admin_links' );
+function radio_station_plugin_admin_links( $links ) {
+	// TODO: modify plugin header links
+	return $links;
+}
+
+// ---------------------
+// Plugin Page Meta Menu
+// ---------------------
+// 2.7.3: add plugin page meta menu
+add_action( 'radio_station_admin_page_middle', 'radio_station_plugin_page_meta_menu' );
+function radio_station_plugin_page_meta_menu() {
+
+	// --- get subpage ---
+	$subpage = isset( $_REQUEST['subpage'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['subpage'] ) ) : '';
+
+	// --- meta menu styles ---
+	echo '<style>.rs-meta-menu {margin-bottom: 20px;}
+	.meta-menu-item {
+		display: inline-block; margin-right: 30px; padding: 8px 16px; cursor: pointer;
+		color: #1d1d1d;	font-size: 18px; font-weight: bold; font-variant: small-caps;	
+		background: var(--rs-white); border: 1px solid var(--rs-border); border-radius: var(--rs-radius-lg); box-shadow: var(--rs-shadow-sm);
+	}
+	.meta-menu-item.active, .meta-menu-item.active:hover {
+		color: #FFF; background: #bf003d; border-color: rgb(245, 194, 203);
+	}
+	.meta-menu-item:hover {
+		color: #bf003d; background: rgb(253, 240, 244);	border-color: rgb(245, 194, 203);
+	}
+	</style>' . "\n";
+
+	// --- meta subpage menu ---
+	echo '<ul id="rs-meta-menu" class="rs-meta-menu">' . "\n";
+
+		// --- station dashboard ---
+		echo '<li id="meta-menu-item-dashboard" class="meta-menu-item';
+		if ( ( '' == $subpage ) || ( 'dashboard' == $subpage ) ) {
+			echo ' active';
+		}
+		echo '" onclick="radio_subpage(\'dashboard\');">' . esc_html( __( 'Dashboard', 'radio-station' ) ) . '</li>' . "\n";
+
+		// --- content overview ---
+		echo '<li id="meta-menu-item-content" class="meta-menu-item"';
+		if ( 'content' == $subpage ) {
+			echo ' active';
+		}
+		echo '" onclick="radio_subpage(\'content\');">' . esc_html( __( 'Content Overview', 'radio-station' ) ) . '</li>' . "\n";
+
+		// --- schedule editor ---
+		echo '<li id="meta-menu-item-schedule" class="meta-menu-item"';
+		if ( 'schedule' == $subpage ) {
+			echo ' active';
+		}
+		echo '" onclick="radio_subpage(\'schedule\');">' . esc_html( __( 'Schedule Editor', 'radio-station' ) ) . '</li>' . "\n";
+
+		// --- plugin settings ---
+		echo '<li id="meta-menu-item-settings" class="meta-menu-item"';
+		if ( 'settings' == $subpage ) {
+			echo ' active';
+		}		
+		echo '" onclick="radio_subpage(\'settings\');">' . esc_html( __( 'Plugin Settings', 'radio-station' ) ) . '</li>' . "\n";
+	
+	echo '</ul>' . "\n";
+	
+	// --- settings subpage open ---
+	echo '<div id="rs-subpage-settings" class="rs-subpage"';
+	if ( 'settings' != $subpage ) {
+		echo ' style="display:none;"';
+	}
+	echo '>' . "\n";
+
+}
+
+// --------------------
+// Plugin Page Subpages
+// --------------------
+// 2.7.3: added plugin subpage content
+add_action( 'radio_station_admin_page_bottom', 'radio_station_plugin_page_subpages' );
+function radio_station_plugin_page_subpages() {
+	
+	// --- close settings subpage ---
+	echo '</div>' . "\n";
+
+	// --- get subpage ---
+	$subpage = isset( $_REQUEST['subpage'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['subpage'] ) ) : '';
+
+	// --- dashboard subpage ---
+	echo '<div id="rs-subpage-dashboard" class="rs-subpage"';
+	if ( ( 'dashboard' != $subpage ) && ( '' != $subpage ) ) {
+		echo ' style="display:none;"';
+	}
+	echo '>' . "\n";
+		radio_station_dashboard_panel();
+	echo '</div>' . "\n";
+
+	// --- content subpage ---
+	echo '<div id="rs-subpage-content" class="rs-subpage"';
+	if ( 'content' != $subpage ) {
+		echo ' style="display:none;"';
+	}
+	echo '>' . "\n";
+		radio_station_content_panels();
+	echo '</div>' . "\n";
+
+	// --- schedule editor subpage ---
+	echo '<div id="rs-subpage-schedule" class="rs-subpage"';
+	if ( 'schedule' != $subpage ) {
+		echo ' style="display:none;"';
+	}
+	echo '>' . "\n";
+		if ( defined( 'RADIO_STATION_PRO_FILE' ) ) {
+			radio_station_pro_schedule_editor_menu( true );
+		} else {
+			// TODO: schedule editor screenshot
+
+			// --- editor available in Pro ---
+			echo '<div><br>';
+				echo '<b>' . esc_html( __( 'Visual Schedule Editor is available in the Pro version.', 'radio-station' ) ) . '</b>';
+			echo '</div><br>';
+
+			// --- upgrade table blurb ---
+			radio_station_upgrade_table();
+		}
+	echo '</div>' . "\n";
+
+}
+
+// ---------------------
+// Content Overview Page
+// ---------------------
 function radio_station_content_page() {
 	
 	echo '<div id="pagewrap" class="wrap" style="width:100%;margin-right:0 !important;">' . "\n";
-	
-		radio_station_quicklinks_panel();
-		radio_station_statistics_panel();
-		radio_station_settings_panel();
-	
+		radio_station_content_panels();	
 	echo '</div>' . "\n";
 }
 
+// -----------------------
+// Content Overview Panels
+// -----------------------
+function radio_station_content_panels() {
+
+	// --- quicklinks / news float right ---
+	echo '<div class="rs-column-right">';
+	
+		echo '<div class="rs-quicklinks rs-content-card">' . "\n";
+			radio_station_quicklinks_panel();
+		echo '</div>' . "\n";
+
+		// 2.7.3: add news feed widget
+		echo '<div class="rs-feed-widget rs-content-card">' . "\n";
+			echo '<div class="progress-heading">' . esc_html( __( 'News and Updates', 'radio-station' ) ) . '</div>' . "\n";
+			$cats = array(
+				'news-updates'	=> __( 'Updates', 'radio-station' ),
+				'guides'		=> __( 'Guides', 'radio-station' ),
+				'broadcasting'  => __( 'Broadcasting', 'radio-station' ),
+				'interviews'	=> __( 'Interviews', 'radio-station' ),
+			);
+			radio_station_feed_widget( $cats, 10, true );
+		echo '</div>' . "\n";
+
+	echo '</div>' . "\n";
+
+	// --- main content panels ---
+	echo '<div class="rs-column-left">';
+		radio_station_statistics_panel();
+		radio_station_settings_panel();
+	echo '</div>' . "\n";
+}
+
+// ---------------------
+// Dashboard Cards Panel
+// ---------------------
+function radio_station_dashboard_panel() {
+	
+	global $radio_station_freemius, $wpdb;
+	$settings = radio_station_get_settings( false );
+
+	// --- get payment states ---
+	$pro = ( defined( 'RADIO_STATION_PRO_FILE' ) );
+	$anonymous = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_anonymous() );
+	$opted = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_registered() && $radio_station_freemius->is_tracking_allowed() );
+	$paying = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_paying() );
+	$trial = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_trial() );
+	
+	// --- get user states ---
+	$welcome = ( isset( $_REQUEST['welcome'] ) && ( 'true' == sanitize_text_field( $_REQUEST['welcome'] ) ) );
+	$user_id = get_current_user_id();
+	$states = get_user_meta( $user_id, 'rs_dashboard_panels', true );
+	if ( !$states ) {
+		$states = array( 'upgrade', 'plugins', 'listing', 'addons', 'offers', 'newsletter' );
+	}
+	if ( $welcome ) {
+		$states[] = 'docs';
+	}
+
+	// --- set plugin arrays ---
+	$rs = array(
+		'name'      => __( 'Radio Station', 'radio-station' ),
+		'slug'      => RADIO_STATION_SLUG,
+		'basename'  => 'radio-station/radio-station.php',
+		'version'   => radio_station_plugin_version(),
+		'active'    => true,
+		'installed' => true,
+	);
+	$plugins = array( $rs );
+
+	// --- check for Player / Plus plugins ---
+	$pro_installed = false;
+	$plugin_data = get_plugins();
+	$active_plugins = get_option( 'active_plugins' );
+	foreach ( $plugin_data as $plugin_path => $data ) {
+		if ( stristr( $data['Title'], 'Radio Station Pro' ) ) {
+
+			// --- pro installed view state ---
+			$pro_installed = true;
+			if ( isset( $_GET['pro_installed'] ) && ( '0' == sanitize_text_field( $_GET['pro_installed'] ) ) ) {
+				$pro_installed = false;
+			}
+
+			$rsp = array(
+				'name'      => __( 'Radio Station PRO', 'radio-station' ),
+				'slug'      => 'radio-station-pro',
+				'basename'  => $plugin_path,
+				'version'   => $data['Version'],
+				'active'    => in_array( $plugin_path, $active_plugins ),
+				'installed' => $pro_installed,
+			);
+			
+		} elseif ( stristr( $data['Title'], 'Stream Player Pro' ) ) {
+			$plugin = array(
+				'name'      => __( 'Stream Player Pro', 'radio-station' ),
+				'slug'      => 'stream-player-pro',
+				'basename'  => $plugin_path,
+				'version'   => $data['Version'],
+				'active'    => in_array( $plugin_path, $active_plugins ),
+				'installed' => true,
+			);
+			$plugins[] = $plugin;
+		} elseif ( strstr( $data['Title'], 'Radio Station Plus' ) ) {
+			$plugin = array(
+				'name'      => __( 'Radio Station Plus', 'radio-station' ),
+				'slug'      => 'radio-station-plus',
+				'basename'  => $plugin_path,
+				'version'   => $data['Version'],
+				'active'    => in_array( $plugin_path, $active_plugins ),
+				'installed' => true,
+			);
+			$plugins[] = $plugin;
+		} elseif ( strstr( $data['Title'], 'Radio Station Subscribers' ) ) {
+			$plugin = array(
+				'name'      => __( 'Radio Station Subscribers', 'radio-station' ),
+				'slug'      => 'radio-station-subscribers',
+				'basename'  => $plugin_path,
+				'version'   => $data['Version'],
+				'active'    => in_array( $plugin_path, $active_plugins ),
+				'installed' => true,
+			);
+			$plugins[] = $plugin;
+		}
+	}
+
+	// --- add Radio Station Pro ---
+	if ( !isset( $rsp ) ) {
+		$rsp = array(
+			'name'      => __( 'Radio Station PRO', 'radio-station' ),
+			'slug'      => 'radio-station-pro',
+			'version'   => $pro ? RADIO_STATION_PRO_VERSION : '',
+			'active'    => false,
+			'installed' => false,
+		);
+	}
+	$plugins[] = $rsp;
+
+	// --- check for Addon plugins ---
+	foreach ( $plugin_data as $plugin_path => $data ) {
+		if ( stristr( $data['Title'], 'Radio Station Multichannel' ) ) {
+			$plugin = array(
+				'name'      => __( 'Radio Station Multichannel', 'radio-station' ),
+				'slug'      => 'radio-station-multichannel',
+				'version'   => $data['Version'],
+				'active'    => in_array( $plugin_path, $active_plugins ),
+				'installed' => true,
+			);
+			$plugins[] = $plugin;
+		}
+		// TODO: more addon plugins
+	}
+
+	// --- get plugin new versions / upgrade notices ---
+	$updates = get_site_transient( 'update_plugins' );
+	if ( $updates && is_object( $updates ) && property_exists( $updates, 'response' ) ) {
+		foreach ( $updates->response as $file => $update ) {
+			if ( is_object( $update ) && property_exists( $update, 'slug' ) ) {
+				foreach ( $plugins as $i => $plugin ) {
+					if ( $update->slug == $plugin['slug'] ) {
+						$plugins[$i]['new_version'] = $update->new_version;
+						$plugins[$i]['notice'] = radio_station_get_upgrade_notice( $plugin['slug'] );
+					}
+				}
+			}
+		}
+	}
+
+	// --- quickstart / docs card ---
+	$state = in_array( 'docs', $states ) ? ' active' : '';
+	echo '<div id="rs-panel-docs" class="rs-panel-card' . esc_attr( $state ) .'">';
+	
+		echo '<div class="progress-heading" onclick="radio_panel(\'docs\');">';
+			echo '<span class="dashicons dashicons-arrow-down"></span>';
+			echo '<span class="dashicons dashicons-arrow-right"></span>';
+			echo ' ' . esc_html( __( 'Documentation', 'radio-station' ) );
+		echo '</div>' . "\n";
+		
+		echo '<div id="rs-subpanel-quickstart" class="rs-subpanel-card" style="height: 200px; overflow-y: scroll;">' . "\n";
+	 
+			// --- maybe output quickstart ---
+			if ( $welcome ) {
+				$quickstart = radio_station_plugin_docs_pages( true );
+				$allowed = radio_station_allowed_html( 'content', 'docs' );
+				echo wp_kses( $quickstart, $allowed );
+			} else {
+				// --- output documentation ---
+				$quickstart = radio_station_plugin_docs_pages( false );
+			}
+
+		echo '</div>' . "\n";
+
+	echo '</div>' . "\n";
+	
+	// --- upgrade card ---
+	if ( !$pro && !$pro_installed ) {
+
+		$state = in_array( 'upgrade', $states ) ? ' active' : '';
+		echo '<div id="rs-panel-upgrade" class="rs-panel-card' . esc_attr( $state ) .'">' . "\n";
+		
+			echo '<div class="progress-heading" onclick="radio_panel(\'upgrade\');">';
+				echo '<span class="dashicons dashicons-arrow-down"></span>';
+				echo '<span class="dashicons dashicons-arrow-right"></span>';
+				echo ' ' . esc_html( __( 'Upgrade to Pro', 'radio-station' ) );
+			echo '</div>' . "\n";
+			
+			echo '<div id="rs-subpanel-upgrade" class="rs-subpanel-card">' . "\n";
+		
+				// --- upgrade to Pro subtable ---
+				radio_station_upgrade_table();
+
+			echo '</div>' . "\n";
+
+		echo '</div>' . "\n";
+	}
+
+	// --- plugin list / account card ---
+	$state = in_array( 'plugins', $states ) ? ' active' : '';
+	echo '<div id="rs-panel-plugins" class="rs-panel-card' . esc_attr( $state ) .'">' . "\n";
+	
+		echo '<div class="progress-heading" onclick="radio_panel(\'plugins\');">';
+			echo '<span class="dashicons dashicons-arrow-down"></span>';
+			echo '<span class="dashicons dashicons-arrow-right"></span>';
+			echo ' ' . esc_html( __( 'Plugin Status', 'radio-station' ) );
+		echo '</div>' . "\n";
+		
+		echo '<div id="rs-subpanel-plugins" class="rs-subpanel-card">' . "\n";
+		
+			// --- plugin version list ---
+			echo '<table class="rs-plugin-table">' . "\n";
+
+				// --- table headings ---
+				echo '<tr>' . "\n";
+					echo '<td align="left">' . esc_html( __( 'Plugin', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td align="center">' . esc_html( __( 'Version', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td align="center">' . esc_html( __( 'Status', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td align="center">' . esc_html( __( 'Action', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td></td>' . "\n"; // message / extra
+				echo '</tr>' . "\n";
+
+				// --- loop plugins ---
+				$premium_plugins = array( 'radio-station-pro', 'radio-station-plus', 'stream-player-pro', 'radio-station-subscribers' );
+				foreach ( $plugins as $plugin ) {
+
+					echo '<tr>' . "\n";
+						
+						// -- name --
+						echo '<td class="plugin-name">';
+						if ( $plugin['active'] ) {
+							echo '<b>';
+						}
+						echo esc_html( $plugin['name'] );
+						if ( $plugin['active'] ) {
+							echo '</b>';
+						}
+						echo '</td>' . "\n";
+						
+						// -- version --
+						echo '<td>';
+						if ( $plugin['active'] ) {
+							echo '<b>';
+						}
+						echo esc_html( $plugin['version'] );
+						if ( $plugin['active'] ) {
+							echo '</b>';
+						}
+						echo '</td>' . "\n";
+
+						// -- status ---
+						echo '<td>';
+						if ( $plugin['installed'] ) {
+							if ( $plugin['active'] ) {
+								echo '<b>' . esc_html( __( 'Active', 'radio-station' ) ) . '</b>';
+							} else {
+								echo esc_html( __( 'Inactive', 'radio-station' ) );
+							}
+						} else {
+							echo esc_html( __( 'Not Found', 'radio-station' ) );
+						}						
+						echo '</td>' . "\n";
+						
+						// -- action --
+						echo '<td align="center">';
+						if ( RADIO_STATION_SLUG == $plugin['slug'] ) {
+
+							// --- optin check ---
+							if ( !$opted ) {
+								
+								$optin_url = add_query_arg( 'action', 'radio_freemius_optin', admin_url( 'admin-ajax.php' ) );
+								echo '<a href="' . esc_url( $optin_url ) . '" target="freemius-optin-frame">';
+									echo '<button class="button button-secondary settings-button"><span class="dashicons dashicons-saved"></span> ' . esc_html( __( 'Optin', 'radio-station' ) ) . '</button>' . "\n";
+								echo '</a>' . "\n";
+								
+								// --- optin form button ---
+								/* echo '<form method="post" action="">' . "\n";
+									echo '<input type="hidden" name="fs_action" value="' . esc_attr( RADIO_STATION_SLUG . '_activate_existing' ) . '">' . "\n";
+									wp_nonce_field( RADIO_STATION_SLUG . '_activate_existing' );
+									echo '<input type="hidden" name="is_extensions_tracking_allowed" value="1">' . "\n";
+									echo '<input type="hidden" name="is_diagnostic_tracking_allowed" value="1">' . "\n";
+									echo '<button class="button button-secondary" type="submit">' . esc_html( __( 'Optin', 'radio-station' ) ) . '</button>' . "\n";
+								echo '</form>' . "\n"; */
+
+								/* $params = array(
+									'page'      => RADIO_STATION_SLUG, // -connect
+									'nonce'     => wp_create_nonce( RADIO_STATION_SLUG . '_reconnect' ),
+									'fs_action' => ( RADIO_STATION_SLUG . '_reconnect' ),
+								);
+								// $url = $this->get_activation_url( $params );
+								// $this->_get_admin_page_url( '', $params, null ) );
+								$optin_url = admin_url( 'admin.php' );
+								foreach ( $params as $k => $v ) {
+									$optin_url = add_query_arg( $k, $v, $optin_url );
+								} */
+
+							}
+							
+						} elseif ( in_array( $plugin['slug'], $premium_plugins ) ) {
+
+							if ( $plugin['installed'] && $plugin['active'] && is_object( $radio_station_freemius ) ) {						
+
+								// --- enqueue license dialog box ---
+								$radio_station_freemius->_add_license_activation_dialog_box();
+
+								// --- add / change license ---
+								echo '<button class="button button-secondary settings-button activate-license-trigger radio-station">';
+									echo '<span class="dashicons dashicons-admin-network"></span> ';
+									if ( $paying || $trial ) {
+										echo esc_html( __( 'Change License', 'radio-station' ) );
+									} else {
+										echo esc_html( __( 'Add License', 'radio-station' ) );
+									}
+								echo '</button>' . "\n";
+
+							} else {
+
+								// --- activate link if installed but inactive ---
+								if ( $plugin['installed'] && !$plugin['active'] ) {
+									
+									if ( ( $pro && ( $plugin['slug'] == 'radio-station-pro' ) ) 
+										|| ( !$pro && ( $plugin['slug'] != 'radio-station-pro' ) ) ) {
+																	
+										$activate_url = add_query_arg( 'action', 'activate', admin_url( 'plugins.php' ) );
+										$activate_url = add_query_arg( 'plugin', $plugin['basename'], $activate_url );
+										$activate_url = wp_nonce_url( $activate_url, 'activate-plugin_' . $plugin['basename'] );
+										echo '<a href="' . esc_url( $activate_url ) . '">';
+											echo '<button class="button button-secondary settings-button">';
+												echo '<span class="dashicons dashicons-admin-plugins"></span> ';
+												echo esc_html( __( 'Activate', 'radio-station' ) );
+											echo '</button>';
+										echo '</a>' . "\n";
+
+									}
+
+								} elseif ( !$plugin['installed'] ) {
+									// --- upgrade to Pro ---
+									$upgrade_url = radio_station_get_upgrade_url();
+									echo '<a href="' . esc_url( $upgrade_url ) . '">';
+										echo '<button class="button button-primary upgrade-button settings-button">';
+											echo '<span class="dashicons dashicons-unlock"></span> ';
+											echo esc_html( __( 'Upgrade', 'radio-station' ) );
+										echo '</button>';
+									echo '</a>' . "\n";
+								}
+
+							}
+
+						}
+						echo '</td>' . "\n";
+						
+						// -- message / extra --
+						echo '<td>' . "\n";
+						if ( RADIO_STATION_SLUG == $plugin['slug'] ) {
+
+							// --- optin explainer ---
+							if ( !$opted ) {
+								echo esc_html( __( 'Optin to receive Radio Station news.', 'radio-station' ) );
+							} else {
+								$rate_url = 'https://wordpress.org/support/plugins/radio-station/reviews/#new-post';
+								echo '<a href="' . esc_url( $rate_url ) . '">' . esc_html( __( 'Rate of WordPress.org', 'radio-station' ) ) . '</a>';
+							}
+							
+						} elseif ( ( 'radio-station-plus' == $plugin['slug'] ) || ( 'stream-player-pro' == $plugin['slug'] ) ) {
+
+							// --- upgrade to Pro button ---
+							if ( !$pro && !$pro_installed ) {
+								$upgrade_url = radio_station_get_upgrade_url();
+								echo '<a href="' . esc_url( $upgrade_url ) . '">';
+									echo '<button class="button button-primary upgrade-button settings-button">';
+										echo '<span class="dashicons dashicons-unlock"></span> ';
+										echo esc_html( __( 'Upgrade', 'radio-station' ) );
+									echo '</button>';
+								echo '</a>' . "\n";
+							}
+
+						} elseif ( 'radio-station-pro' == $plugin['slug'] ) {
+
+							if ( $pro ) {
+
+								// --- trial active display ---
+								if ( $trial ) {
+									echo esc_html( __( 'Trial Active', 'radio-station' ) ) . ' | ';
+								}
+								
+								// --- link to Account page ---
+								if ( $paying ) {
+									$account_page = add_query_arg( 'page', RADIO_STATION_SLUG . '-account', admin_url( 'admin.php' ) );
+									echo '<a href="' . esc_url( $account_page ) . '">' . esc_html( __( 'Account Page', 'radio-station' ) ) . '</a> | ' . "\n";
+								}
+							
+								// --- Freemius customer login ---
+								echo '<a href="https://users.freemius.com" target="_blank">' . esc_html( __( 'Freemius Customer Login', 'radio-station' ) ). '</a> <span class="dashicons dashicons-external"></span>' . "\n";
+
+							} elseif ( !$plugin['installed'] ) {
+								
+								// --- unlock Pro explainer ---
+								echo '<a href="' . esc_url( RADIO_STATION_PRO_URL ) . '" target="_blank" class="upgrade-link">';
+									echo esc_html( __( 'Unlock All Features with PRO', 'radio-station' ) ) . ' ';
+								echo '</a> &rarr;' . "\n"; 
+								
+							}
+						}
+						echo '</td>' . "\n";
+						
+					echo '</tr>' . "\n";
+					
+					if ( isset( $plugin['new_version'] ) ) {
+
+						// TODO: get plugin update URL
+						$update_url = add_query_arg( 'action', 'upgrade-plugin', admin_url( 'update.php' ) );
+						$update_url = add_query_arg( 'plugin', $plugin_basename, $update_url );
+						// $update_url = wp_nonce_url( $update_url );
+						
+						echo '<tr>' . "\n";
+							echo '<td>' . esc_html( __( 'New version available', 'radio-station' ) ) . '</td>' . "\n";
+							echo '<td>' . esc_html( $plugin['new_version'] ) . '</td>' . "\n";
+							echo '<td align="center">';	
+								echo '<a class="plugin-update-link" href="' . esc_url( $upgrade_url ) . '">';
+									echo '<button class="button button-secondary settings-button">';
+										echo esc_html( __( 'Update', 'radio-station' ) ) . '">';
+									echo '</button>';
+								echo '</a>';
+							echo '</td>' . "\n";
+							echo '<td></td>' . "\n"; // message / extra
+						echo '</tr>' . "\n";
+						
+						if ( isset( $plugin['notice'] ) ) {
+							echo '<tr><td colspan="4">' . "\n";
+							foreach ( $notice['lines'] as $i => $line ) {
+								if ( ( '' != $notice['url'] ) && ( 0 == $i ) ) {
+									echo '&bull; <a href="' . esc_url( $notice['url'] ) . '" target="_blank" title="' . esc_attr( __( 'Read full update details.', 'radio-station' ) ) . '">' . esc_html( $line ) . '</a><br>';
+								} else {
+									echo '&bull; ' . esc_html( $line ) . '<br>';
+								}
+							}
+							echo '</td></tr>' . "\n";
+						}
+					}
+				}
+			
+			echo '</table>' . "\n";
+			
+		echo '</div>' . "\n";
+
+		// --- submit request frame ---
+		echo '<iframe src="javascript:void(0);" name="freemius-optin-frame" style="display:none;"></iframe>' . "\n"; 
+
+	echo '</div>' . "\n";
+	
+	// --- Netmix listing panel ---
+	$state = in_array( 'plugins', $states ) ? ' active' : '';
+	echo '<div id="rs-panel-listing" class="rs-panel-card' . esc_attr( $state ) . '">' . "\n";
+
+		echo '<div class="progress-heading" onclick="radio_panel(\'listing\');">';
+			echo '<span class="dashicons dashicons-arrow-down"></span>';
+			echo '<span class="dashicons dashicons-arrow-right"></span>';
+			echo ' ' . esc_html( __( 'Directory Listing', 'radio-station' ) );
+		echo '</div>' . "\n";
+
+		echo '<div id="rs-subpanel-listing" class="rs-subpanel-card">' . "\n";
+
+			$listing = get_option( 'rs_listing_status' );
+
+			echo '<table class="rs-subtable">';
+				echo '<tr>';
+
+					// --- streamseek directory logo ---
+					$streamseek_logo_url = plugins_url( 'images/streamseek-logo.png', RADIO_STATION_FILE );
+					echo '<td>';
+						echo '<a href="' . esc_url( RADIO_STATION_NETMIX_DIR ) . '" target="_blank">';
+							echo '<img src="' . esc_url( $streamseek_logo_url ) . '" width="128" height="128">';
+						echo '</a>';
+					echo '</td>' . "\n";
+				
+					echo '<td width="30"></td><td>';
+
+						// --- Netmix directory explainer ---
+						echo '<div class="rs-subheading">';
+							echo esc_html( __( 'Get your Station listed for Free at', 'radio-station' ) ) . ' ';
+							echo '<b>' . esc_html( __( 'StreamSeek', 'radio-station' ) ) . '</b><br>';
+						echo '</div>' . "\n";
+
+						echo '<div style="text-align:center;">' . esc_html( __( 'Online Radio Station Directory by Netmix', 'radio-station' ) ) . '&reg;</div><br>' . "\n";
+
+						// --- listing requirement ---
+						echo '<div>';
+							echo '<b>' . esc_html( __( 'Requirements', 'radio-station' ) ) . '</b>: ';
+
+							if ( ( isset( $settings['enable_data_routes'] ) && ( 'yes' == $settings['enable_data_routes'] ) )
+							  || ( isset( $settings['enable_data_feeds'] ) && ( 'yes' == $settings['enable_data_feeds'] ) ) ) {
+								echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
+							} else {
+								echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
+							}
+							echo ' ' . esc_html( __( 'Data API Enabled', 'radio-station' ) ) . ' ';
+						
+							if ( isset( $settings['streaming_url'] ) && ( '' != $settings['streaming_url'] ) ) {
+								echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
+							} else {
+								echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
+							}
+							echo ' ' . esc_html( __( 'Valid Stream URL', 'radio-station' ) );
+
+						echo '</div>' . "\n";
+
+						// --- listing position note ---
+						echo '<div style="margin-top:10px;">';
+							echo esc_html( __( 'Listing position is affected by completeness.', 'radio-station' ) );
+							echo ' ' . esc_html( __( 'We encourage you to provide full station data.', 'radio-station' ) );
+							echo ' ' . esc_html( __( 'Please check', 'radio-station' ) ) . ':';
+						echo '</div>' . "\n";
+						
+						$has_info = $has_shows = $has_shifts = $has_genres = false;
+						$station_info = $show_count = $shift_count = $genre_count = 0;
+						
+						// --- check station meta info ---
+						$station_meta = array( 'station_image', 'station_title', 'station_callsign', 'station_tagline', 'station_frequency', 'station_band', 'station_location', 'radio_language', 'timezone_location' );
+						foreach ( $station_meta as $key ) {
+							if ( isset( $settings[$key] ) && ( '' != $settings[$key] ) ) {
+								$station_info++;
+							}
+						}
+						if ( $station_info === 0 ) {
+							$has_info = null;
+						} elseif ( $station_info == count( $station_meta ) ) {
+							$has_info = true;
+						}
+
+						// --- get show/shift/genre count ---
+						$query = "SELECT ID,post_status FROM " . $wpdb->prefix . "posts WHERE post_type = %s";
+						$results = $wpdb->get_results( $wpdb->prepare( $query, RADIO_STATION_SHOW_SLUG ), ARRAY_A );
+						if ( $results && is_array( $results ) && count( $results ) > 0 ) {
+							$show_count = count( $results );
+							foreach( $results as $result ) {
+								
+								// --- show counts ---
+								$active = get_post_meta( $result['ID'], 'show_active', true );
+								if ( ( 'on' == $active ) && ( 'publish' == $result['post_status'] ) ) {
+									$show_count++;
+								
+									// --- shift count ---
+									$shifts = get_post_meta( $result['ID'], 'show_sched', true );
+									if ( $shifts && is_array( $shifts ) && ( count( $shifts ) > 0 ) ) {
+										foreach ( $shifts as $shift ) {
+											if ( !isset( $shift['disabled'] ) || ( 'yes' != $shift['disabled'] ) ) {
+												$shift_count++;
+											}
+										}
+									}
+								
+									// --- show genres count ---
+									if ( has_term( '', RADIO_STATION_GENRES_SLUG, $result['ID'] ) ) {
+										$genre_count++;
+									}
+								}
+								
+							}
+						}
+
+						// --- check counts ---
+						if ( $show_count === 0 ) {
+							$has_shows = null;
+						} elseif ( $show_count > 1 ) {
+							$has_shows = true;
+						}
+						if ( $shift_count === 0 ) {
+							$has_shifts = null;
+						} elseif ( $shift_count > 1 ) {
+							$has_shifts = true;
+						}
+						if ( $genre_count === 0 ) {
+							if ( isset( $settings['station_genre'] ) && ( '' != $settings['station_genre'] ) ) {
+								$has_genres = true;
+							} else {
+								$has_genres = null;
+							}
+						} elseif ( $genre_count > 1 ) {
+							$has_genres = true;
+						}
+
+						// --- output check results ---
+						echo '<div class="rs-subsettings">';
+						$checks = array(
+							__( 'Fallback Stream', 'radio-station' ) => ( isset( $settings['fallback_url'] ) && ( '' != $settings['fallback_url'] ) ),
+							__( 'Station Info', 'radio-station' ) => $has_info,
+							__( 'Scheduled Shows', 'radio-station' ) => $has_shows,
+							__( 'Show Shifts', 'radio-station' ) => $has_shifts,
+							__( 'Show Genres', 'radio-station' ) => $has_genres,
+						);
+						foreach ( $checks as $label => $check ) {
+							if ( $check === true ) {
+								echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
+							} elseif ( $check === false ) {
+								echo '<span class="dashicons progress-icon progress-alert dashicons-warning"></span>';
+							} elseif ( $check === null ) {
+								echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
+							}
+							echo ' ' . esc_html( $label ) . ' ';
+						}
+						echo '</div>' . "\n";
+						
+					echo '</td><td width="30"></td><td style="vertical-align: middle;">';
+
+						// --- stream validator link ---
+						echo '<div>';
+							echo '<a href="https://netmix.com/stream-validator/" target="_blank">';
+								echo esc_html( __( 'Stream Validator', 'radio-station' ) );
+							echo '</a> <span class="dashicons dashicons-external"></a>' . "\n";
+						echo '</div><br>' . "\n";
+
+						// --- manage listing link ---
+						$listing_url = RADIO_STATION_NETMIX_DIR . 'add-station-listing/';
+						echo '<div>';
+							echo '<a href="' . esc_url( $listing_url ) . '" target="_blank">';
+								echo esc_html( __( 'Manage Your Listing', 'radio-station' ) );
+							echo '</a> <span class="dashicons dashicons-external"></span>';
+						echo '</div>' . "\n";
+
+					echo '</td></tr>' . "\n";
+
+					// --- listing status/review row ---
+					echo '<tr><td align="center">';
+
+						// --- status label ---
+						echo '<div id="netmix-status-label"';
+						if ( !$listing || !is_array( $listing ) ) {
+							echo ' style="display: none;"';
+						}						
+						echo '>';
+							echo esc_html( __( 'Status', 'radio-station' ) ) . ':';
+						echo '</div>' . "\n";
+
+						// --- listing status ---
+						echo '<div id="netmix-listing-status">';
+						if ( $listing && is_array( $listing ) ) {
+							// 'status', 'featured', ...
+							if ( $listing['status'] ) {
+								echo esc_html( __( 'Active', 'radio-station' ) );
+							}
+							
+						}
+						echo '</div>' . "\n";
+
+					echo '</td><td width="20"></td><td>';
+					
+						if ( $listing && is_array( $listing ) ) {
+							// --- Netmix ping note ---
+							echo esc_html( __( '', 'radio-station' ) );
+							
+						} else {
+							// --- scheduled for review note ---
+							echo esc_html( __( 'New installations are scheduled for review after 30 days.', 'radio-station' ) ) . '<br>';
+							echo esc_html( __( 'But you can request a review any time if your site is ready.', 'radio-station' ) );
+						}
+
+					echo '</td><td width="20"></td><td>';
+
+						echo '<div>';
+						if ( $listing && is_array( $listing ) ) {
+							// --- enable ping button ---
+	
+						} else {
+							// --- Request Review button ---
+							$request_url = add_query_arg( 'action', 'radio_send_review_request', admin_url( 'admin-ajax.php' ) );			
+							echo '<a href="' . esc_url( $request_url ) . '" target="submit-review-frame">';
+								echo '<button class="button button-secondary settings-button">';
+									echo '<span class="dashicons dashicons-visibility"></span> ';
+									echo esc_html( __( 'Request Review', 'radio-station' ) );
+								echo '</button>' . "\n";
+							echo '</a>' . "\n";
+						}
+						echo '</div>' . "\n";
+					
+					echo '</td>';
+				echo '</tr>' . "\n";
+				
+				// TODO: enable Netmix ping setting row
+				/* echo '<tr>';
+					echo '<td></td><td width="20"></td><td>';
+						// TODO: setting explanation
+						// echo '...';
+					echo '</td><td width="20"></td><td>';
+						// TODO: ping setting toggle
+						// echo '...';
+					echo '</td>';
+				echo '</tr>'; */
+				
+			echo '</table><br>' . "\n";
+
+			// --- Featured listing blurb ---
+			echo '<table class="rs-subtable">';
+				echo '<tr>' . "\n";
+					echo '<td>';
+
+						echo '<div class="rs-subheading">' . esc_html( __( 'Increase your Station\'s visibility with a', 'radio-station' ) ) . ' ';
+						echo '<b>' . esc_html( __( 'Featured Listing', 'radio-station' ) ) . '</b>.</div>';
+						echo esc_html( __( 'Support Radio Station via Patreon and receive a highlighted directory listing.', 'radio-station' ) );
+						echo '<br>';
+						echo esc_html( __( 'Along with a Dofollow Backlink on Netmix.Com (30 year old authority domain!)', 'radio-station' ) );
+
+					echo '</td>' . "\n";
+
+					// --- Patreon support button ---
+					echo '<td width="30"></td><td style="vertical-align: middle;">';
+					if ( $listing && isset( $listing['featured'] ) && $listing['featured'] ) {
+						// TODO: display offer listing expiry / renewal date ?
+
+					} else {
+						$button = radio_station_patreon_button( 'radiostation' );
+						$allowed = radio_station_allowed_html( 'button', 'patreon' );
+						echo wp_kses( $button, $allowed );
+					}
+					echo '</td>' . "\n";
+				echo '</tr>' . "\n";				
+			echo '</table>' . "\n";
+
+			// --- submit request frame ---
+			echo '<iframe src="javascript:void(0);" name="submit-review-frame" style="display:none;"></iframe>' . "\n"; 
+		
+		echo '</div>' . "\n";
+
+	echo '</div>' . "\n";
+
+	// --- TODO: addon plugin details ---
+	/* $state = in_array( 'addons', $states ) ? ' active' : '';
+	echo '<div id="rs-panel-offers" class="rs-panel-card' . esc_attr( $state ) . '">' . "\n";
+
+		echo '<div class="progress-heading" onclick="radio_panel(\'addons\');">';
+			echo '<span class="dashicons dashicons-arrow-down"></span>';
+			echo '<span class="dashicons dashicons-arrow-right"></span>';
+			echo ' ' . esc_html( __( 'Addons', 'radio-station' ) );
+		echo '</div>' . "\n";
+
+		echo '<div id="rs-subpanel-listing" class="rs-subpanel-card">' . "\n";
+
+		echo '</div>' . "\n";
+
+	echo '</div>' . "\n"; */
+
+	// --- Newsletter optin ---
+	// (only displayed for non opted in users)
+	if ( $anonymous ) {
+		$state = in_array( 'newsletter', $states ) ? ' active' : '';
+		echo '<div id="rs-panel-newsletter" class="rs-panel-card' . esc_attr( $state ) . '">' . "\n";
+
+			echo '<div class="progress-heading" onclick="radio_panel(\'newsletter\');">';
+				echo '<span class="dashicons dashicons-arrow-down"></span>';
+				echo '<span class="dashicons dashicons-arrow-right"></span>';
+				echo ' ' . esc_html( __( 'Newsletter', 'radio-station' ) );
+			echo '</div>' . "\n";
+
+			echo '<div id="rs-subpanel-newsletter" class="rs-subpanel-card">' . "\n";
+				radio_station_mailchimp_form();
+			echo '</div>' . "\n";
+
+		echo '</div>' . "\n";
+	} else {
+		$state = in_array( 'newsletter', $states ) ? ' active' : '';
+		echo '<div id="rs-panel-newsletter" class="rs-panel-card' . esc_attr( $state ) . '">' . "\n";
+
+			echo '<div class="progress-heading" onclick="radio_panel(\'newsletter\');">';
+				echo '<span class="dashicons dashicons-arrow-down"></span>';
+				echo '<span class="dashicons dashicons-arrow-right"></span>';
+				echo ' ' . esc_html( __( 'News and Updates', 'radio-station' ) );
+			echo '</div>' . "\n";
+
+			echo '<div id="rs-subpanel-newsletter" class="rs-subpanel-card">' . "\n";
+				$cats = array(
+					'news-updates'	=> __( 'Updates', 'radio-station' ),
+					'guides'		=> __( 'Guides', 'radio-station' ),
+					'broadcasting'  => __( 'Broadcasting', 'radio-station' ),
+					'interviews'	=> __( 'Interviews', 'radio-station' ),
+				);
+				radio_station_feed_widget( $cats, 5, true );
+			echo '</div>' . "\n";
+
+		echo '</div>' . "\n";
+	}
+
+	// --- TODO: affiliate offer links  ---
+	/* $state = in_array( 'offers', $states ) ? ' active' : '';
+	echo '<div id="rs-panel-offers" class="rs-panel-card' . esc_attr( $state ) . '">' . "\n";
+
+		echo '<div class="progress-heading" onclick="radio_panel(\'offers\');">';
+			echo '<span class="dashicons dashicons-arrow-down"></span>';
+			echo '<span class="dashicons dashicons-arrow-right"></span>';
+			echo ' ' . esc_html( __( 'Recommended', 'radio-station' ) );
+		echo '</div>' . "\n";
+
+		echo '<div id="rs-subpanel-listing" class="rs-subpanel-card">' . "\n";
+
+		echo '</div>' . "\n";
+
+	echo '</div>' . "\n"; */
+
+	// --- visible panels / arrows ---
+	echo '<style>.rs-panel-card, .rs-content-card {
+		background: var(--rs-white); border: 1px solid var(--rs-border); border-radius: var(--rs-radius-lg); box-shadow: var(--rs-shadow-sm); padding: 10px; margin-bottom: 10px; max-width: 750px;
+	}
+	.rs-panel-card .rs-subpanel-card {display: none;}
+	.rs-panel-card.active .rs-subpanel-card {display: block;}
+	.rs-panel-card .rs-subpanel-card {display: none;}
+	.rs-panel-card .progress-heading {cursor: pointer;}
+	.rs-panel-card .dashicons-arrow-down {display: none;}
+	.rs-panel-card .dashicons-arrow-right {display: inline-block;}
+	.rs-panel-card.active .rs-subpanel-card {display: block; margin-top: 10px;}
+	.rs-panel-card.active .dashicons-arrow-down {display: inline-block;}
+	.rs-panel-card.active .dashicons-arrow-right {display: none;}
+	.rs-plugin-table, .rs-plugin-table td {padding: 5px 10px;}
+	.rs-plugin-table .plugin-name {font-size: 15px;}
+	.rs-panel-card .button span {color: var(--rs-brand); font-size: 18px; line-height: 18px !important; vertical-align: middle !important; margin-right: 5px;}
+	.rs-subheading {font-size: 16px; line-height: 32px; color: var(--rs-brand); text-align: center;}
+	.rs-subtable td {vertical-align: top;}
+	.rs-subtable .rs-subsettings {font-size:12px; padding: 5px 15px;}
+	.rs-subtable .rs-subsettings span {fpmt=size: 13px;}
+	.upgrade-button span.dashicons-unlock, .upgrade-button:hover span.dashicons-unlock {color: #FFF; line-height: 1 !important;}
+	.rs-benefits-table {font-size: 12px; margin-top: 5px; text-align: left;}
+	.rs-benefits-table span.dashicons {color: #2e8540;}
+	.rs-subpage .upgrade-link {color: var(--rs-brand) !important; text-decoration: none;}
+	.rs-subpage .upgrade-link:hover {text-decoration: underline;}
+	.rs-subpage .dashicons-external {font-size: 13px; margin-left: -5px;}
+	</style>' . "\n";
+	
+}
+
+function radio_station_upgrade_table() {
+	
+	// --- upgrade to Pro ---
+	echo '<table class="rs-subtable"><tr><td>';
+
+		// --- Pro logo image ---
+		$pro_logo_url = plugins_url( 'images/radio-station-pro.png', RADIO_STATION_FILE );
+		echo '<td>';
+			echo '<a href="' . esc_url( RADIO_STATION_PRO_URL ) . '" target="_blank">';
+				echo '<img src="' . esc_url( $pro_logo_url ) . '" width="128" height="128">';
+			echo '</a>';
+		echo '</td>' . "\n";
+		
+	echo '</td><td width="30"></td><td>';
+		
+		echo '<div class="rs-subheading">';
+			echo esc_html( __( 'Unlock All Features', 'radio-station' ) );
+			echo ' ' . esc_html( __( 'with', 'radio-station' ) ) . ' ';
+			echo '<b>' . esc_html( __( 'Radio Station PRO', 'radio-station' ) ) . '</b>';
+		echo '</div>';
+
+		// --- Pro benefits copy blurb ---
+		echo '<div style="text-align:center;">';
+
+			echo esc_html( __( 'All in One No Code CMS and Player Solution', 'radio-station' ) ) . '<br>';
+			echo esc_html( __( 'Comprehensive & Innovative Feature Upgrades', 'radio-station' ) );
+
+			// --- key benefits table ---
+			echo '<table class="rs-benefits-table">';
+				echo '<tr>';
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Easy Setup', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Brandable', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Responsive', 'radio-station' ) ) . '</td>' . "\n";
+				echo '</tr><tr>';
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Dev Friendly', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Reliable Code', 'radio-station' ) ) . '</td>' . "\n";
+					echo '<td><span class="dashicons dashicons-saved"></span>' . esc_html( __( 'Solid Support', 'radio-station' ) ) . '</td>' . "\n";
+				echo '</td></tr>';
+			echo '</table>';
+
+		echo '</div>' . "\n";
+	
+	echo '</td><td width="30"></td><td align="center" style="vertical-align: middle;">';
+	
+		// --- upgrade button ---
+		$upgrade_url = radio_station_get_upgrade_url();
+		echo '<div>';
+			echo '<a href="' . esc_url( $upgrade_url ) . '">';
+				echo '<button class="button button-primary upgrade-button settings-button">';
+					echo '<span class="dashicons dashicons-unlock"></span> ';
+					echo esc_html( __( 'Upgrade Now', 'radio-station' ) );
+				echo '</button>';
+			echo '</a>';
+		echo '</div>' . "\n";
+						
+		// --- find out more link ---
+		echo '<br><a href="' . esc_url( RADIO_STATION_PRO_URL ) . '" target="_blank" class="upgrade-link">';
+			echo esc_html( __( 'Find out more', 'radio-station' ) );
+		echo '</a> &rarr;' . "\n";
+		
+	echo '</td></tr></table>' . "\n";
+}	
+
+// --------------------
+// AJAX: Freemius Optin
+// --------------------
+add_action( 'wp_ajax_radio_freemius_optin', 'radio_station_freemius_optin' );
+function radio_station_freemius_optin() {
+	global $radio_station_freemius;
+	if ( is_object( $radio_station_freemius ) ) {
+		$radio_station_freemius->install_with_current_user();
+		$anon = $radio_station_freemius->is_anonymous();
+		if ( !$anon ) {
+			$message = __( 'Opted in successfully.', 'radio-station' );
+			$success = true;
+		} else {
+			$message = __( 'Opt in failed. Try from plugins page.', 'radio-station' );
+			$success = false;
+		}
+	} else {
+		$message = __( 'Optin failed. Cannot find Freemius object.', 'radio-station' );
+		$success = false;
+	}
+	
+	// --- 
+	echo "<script>";
+	if ( $success ) {
+		echo "parent.document.getElementById('freemius-optin-button').innerHTML = '';";
+		echo "parent.document.getElementById('freemius-optin-status').innerHTML = '';";
+	}
+	echo "alert('" . esc_js( $message ) . "');</script>";
+
+	exit;
+}
+
+// -------------------
+// Admin Notices Boxer
+// -------------------
+// 2.7.3: added for radio content dashboard (and other pages besides settings)
+add_action( 'all_admin_notices', 'radio_station_admin_notice_boxer', 999 );
+function radio_station_admin_notice_boxer() {
+
+	if ( isset( $GLOBALS['radio_station_data']['load']['notices'] ) && $GLOBALS['radio_station_data']['load']['notices'] ) {
+		return;
+	}
+
+	$match = false;
+
+	// --- bug out if not on radio station pages ---
+	// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+	if ( isset( $_REQUEST['page'] ) ) {
+		// phpcs:ignore WordPress.Security.NonceVerification.Recommended
+		$page = sanitize_text_field( wp_unslash( $_REQUEST['page'] ) );
+		$slugs = array( 'radio-content', 'radio-schedule' );
+		foreach ( $slugs as $slug ) {
+			if ( ( $page != 'radio-station' ) && ( substr( $page, 0, strlen( $slug ) ) == $slug ) ) {
+				$match = true;
+			}
+		}
+	}
+	
+	if ( !$match ) {
+		
+		global $pagenow;
+		$post_types = array( RADIO_STATION_SHOW_SLUG, RADIO_STATION_OVERRIDE_SLUG, RADIO_STATION_PLAYLIST_SLUG, RADIO_STATION_HOST_SLUG, RADIO_STATION_PRODUCER_SLUG );
+		if ( defined( 'RADIO_STATION_EPISODE_SLUG' ) ) {
+			$post_types[] = RADIO_STATION_EPISODE_SLUG;
+		}
+		$taxonomies = array( RADIO_STATION_LANGUAGES_SLUG, RADIO_STATION_GENRES_SLUG );
+		if ( defined( 'RADIO_STATION_TOPICS_SLUG' ) ) {
+			$pro_taxes = array( RADIO_STATION_TOPICS_SLUG, RADIO_STATION_GUESTS_SLUG );
+			$taxonomies = array_merge( $taxonomies, $pro_taxes );
+		}
+			
+		if ( ( ( 'edit.php' == $pagenow ) || ( 'post-new.php' == $pagenow ) ) && isset( $_GET['post_type'] ) ) {
+			$post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) );
+			if ( in_array( $post_type, $post_types ) ) {
+				$match = true;
+			}
+		}
+		if ( ( ( 'edit-tags.php' == $pagenow ) || ( 'term.php' == $pagenow ) ) && isset( $_GET['taxonomy'] ) ) {
+			$taxonomy = sanitize_text_field( wp_unslash( $_GET['taxonomy'] ) );
+			if ( in_array( $taxonomy, $taxonomies ) ) {
+				$match = true;
+			}
+		}
+		if ( 'post.php' == $pagenow ) {
+			global $post;
+			if ( in_array( $post->post_type, $post_types ) ) {
+				$match = true;
+			}
+		}
+	}
+	
+	if ( !$match ) {
+		return;
+	}
+
+	// --- notice box output ---
+	echo '<div style="width: 98%;" id="admin-notices-box" class="postbox">' . "\n";
+		echo '<h3 class="admin-notices-title" style="cursor:pointer; margin:7px 14px; font-size:16px;" onclick="radio_toggle_notices();">' . "\n";
+		echo '<span id="admin-notices-arrow" style="font-size:24px; line-height:14px;">&#9656;</span> &nbsp; ' . "\n";
+		echo '<span id="admin-notices-title" style="vertical-align:top;">' . esc_html( __( 'Notices', 'radio-station' ) ) . '</span>  &nbsp; ' . "\n";
+		echo '<span id="admin-notices-count" style="vertical-align:top;"></span></h3>' . "\n";
+
+		echo '<div id="admin-notices-wrap" style="display:none";><h2 style="display:none;"></h2></div>' . "\n";
+	echo '</div>' . "\n";
+
+	// --- notice box toggle script ---
+	echo "<script>function radio_toggle_notices() {
+		if (document.getElementById('admin-notices-wrap').style.display == '') {
+			document.getElementById('admin-notices-wrap').style.display = 'none';
+			document.getElementById('admin-notices-arrow').innerHTML = '&#9656;';
+		} else {
+			document.getElementById('admin-notices-wrap').style.display = '';
+			document.getElementById('admin-notices-arrow').innerHTML= '&#9662;';
+		}
+	}" . "\n";
+
+	// --- modified from /wp-admin/js/common.js to move notices ---
+	echo "jQuery(document).ready(function() {
+		setTimeout(function() {
+			jQuery('div.update-nag, div.updated, div.error, div.notice').not('.inline, .below-h2').insertAfter(jQuery('#admin-notices-wrap h2'));
+			count = parseInt(jQuery('#admin-notices-wrap').children().length - 1);
+			if (count > 0) {jQuery('#admin-notices-count').html('('+count+')');}
+			else {jQuery('#admin-notices-box').hide();}
+		}, 500);
+	});</script>" . "\n";
+						
+}
+			
 
 // ------------------
 // === Admin Menu ===
@@ -373,7 +1534,7 @@ function radio_station_add_admin_menus() {
 
 	// --- settings submenu item ---
 	// 2.3.0: added for ease of access via plugin settings menu
-	add_options_page( $rs . ' ' . __( 'Settings', 'radio-station' ), $rs, $settings_cap, 'radio-station', 'radio_station_settings_page' );
+	add_options_page( $rs . ' ' . __( 'Settings', 'radio-station' ), $rs, $settings_cap, 'radio-station-settings', 'radio_station_settings_page' );
 
 	// --- content submenu items ---
 	// 2.3.0: prefix plugin name on page titles (but not menu items)
@@ -382,7 +1543,7 @@ function radio_station_add_admin_menus() {
 	// 2.5.0: disabled Add Show submenu item to reduce clutter
 	// 2.5.18: added dashboard item and do_actions 
 	do_action( 'radio_station_admin_submenu_content_top' );
-	add_submenu_page( 'radio-content', __( 'Dashboard', 'radio-station' ), __( 'Dashboard', 'radio-station' ), 'publish_playlists', 'radio-content', 'radio_station_content_page' );
+	add_submenu_page( 'radio-content', __( 'Content Overview', 'radio-station' ), __( 'Content Overview', 'radio-station' ), 'publish_playlists', 'radio-content', 'radio_station_content_page' );
 	add_submenu_page( 'radio-content', $rs . ' ' . __( 'Shows', 'radio-station' ), __( 'Shows', 'radio-station' ), 'edit_shows', 'shows' );
 	// add_submenu_page( 'radio-station', $rs . ' ' . __( 'Add Show', 'radio-station' ), __( 'Add Show', 'radio-station' ), 'publish_shows', 'add-show' );
 	// 2.5.18: change label from Schedule Overrides
@@ -398,7 +1559,8 @@ function radio_station_add_admin_menus() {
 	
 	// --- settings submenu items ---
 	do_action( 'radio_station_admin_submenu_settings_top' );
-	add_submenu_page( 'radio-station', $rs . ' ' . __( 'Settings', 'radio-station' ), __( 'Settings', 'radio-station' ), $settings_cap, 'radio-station', 'radio_station_settings_page' );
+	// 2.8.4: change slug to radio-station-settings
+	add_submenu_page( 'radio-station', $rs . ' ' . __( 'Settings', 'radio-station' ), __( 'Settings', 'radio-station' ), $settings_cap, 'radio-station-settings', 'radio_station_settings_page' );
 	// 2.3.0: rename Help page to Documentation
 	add_submenu_page( 'radio-station', $rs . ' ' . __( 'Documentation', 'radio-station' ), __( 'Help', 'radio-station' ), 'publish_playlists', 'radio-station-docs', 'radio_station_plugin_docs_page' );
 
@@ -417,14 +1579,18 @@ function radio_station_add_admin_menus() {
 	}
 
 	do_action( 'radio_station_admin_submenu_settings_bottom' );
-	
 
 	// --- hack the submenu global to add post type add/edit URLs ---
-	global $submenu;
-	foreach ( $submenu as $i => $menu ) {
+	global $menu, $submenu;
+	foreach ( $submenu as $i => $items ) {
 		if ( ( 'radio-station' === $i ) || ( 'radio-content' === $i ) ) {
-			foreach ( $menu as $j => $item ) {
+			foreach ( $items as $j => $item ) {
 				switch ( $item[2] ) {
+					// 2.8.4: change content overview and settings links to subpages
+					case 'radio-content':
+						$submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=content';
+					case 'radio-station-settings':
+						$submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=settings';
 					case 'add-show':
 						// 2.3.0: removed capability check as menu cap is already publish_shows
 						$submenu[$i][$j][2] = 'post-new.php?post_type=' . RADIO_STATION_SHOW_SLUG;
@@ -462,6 +1628,9 @@ function radio_station_add_admin_menus() {
 			}
 		}
 	}
+	// echo '<span style="display: none;">Menu: ' . print_r( $menu, true ) . '</span>';
+	// echo '<span style="display: none;">Submenu: ' . print_r( $submenu, true ) . '</span>';
+
 }
 
 // -----------------------------------------
@@ -472,57 +1641,91 @@ function radio_station_add_admin_menus() {
 add_filter( 'parent_file', 'radio_station_fix_genre_parent', 11 );
 function radio_station_fix_genre_parent( $parent_file = '' ) {
 	global $pagenow, $post;
-	$post_types = array( RADIO_STATION_SHOW_SLUG, RADIO_STATION_PLAYLIST_SLUG, RADIO_STATION_OVERRIDE_SLUG );
+	
+	// 2.7.3: add missing and pro post type slugs
+	$post_types = array( RADIO_STATION_SHOW_SLUG, RADIO_STATION_PLAYLIST_SLUG, RADIO_STATION_OVERRIDE_SLUG, RADIO_STATION_HOST_SLUG, RADIO_STATION_PRODUCER_SLUG );
+	if ( defined( 'RADIO_STATION_EPISODE_SLUG' ) ) {
+		$post_types[] = RADIO_STATION_EPISODE_SLUG;
+	}
 	// 2.3.0: also apply to language taxonomy
 	$taxonomies = array( RADIO_STATION_GENRES_SLUG, RADIO_STATION_LANGUAGES_SLUG );
+	// 2.7.3: add pro taxonomies
+	if ( defined( 'RADIO_STATION_TOPICS_SLUG' ) ) {
+		$pro_taxes = array( RADIO_STATION_TOPICS_SLUG, RADIO_STATION_GUESTS_SLUG );
+		$taxonomies = array_merge( $taxonomies, $pro_taxes );
+	}
+
+	
 	// 2.5.18: change parent file slug to radio-content
-	if ( ( 'edit-tags.php' === $pagenow ) && isset( $_GET['taxonomy'] ) && in_array( sanitize_text_field( $_GET['taxonomy'] ), $taxonomies ) ) {
+	if ( ( ( 'edit-tags.php' == $pagenow ) || ( 'term.php' == $pagenow ) ) && isset( $_GET['taxonomy'] ) && in_array( sanitize_text_field( $_GET['taxonomy'] ), $taxonomies ) ) {
 		$parent_file = 'radio-content';
-	} elseif ( ( 'post.php' === $pagenow ) && in_array( $post->post_type, $post_types ) ) {
+	} elseif ( ( ( 'post.php' == $pagenow ) || ( 'post-new.php' == $pagenow ) ) && in_array( $post->post_type, $post_types ) ) {
 		$parent_file = 'radio-content';
 	}
 
 	return $parent_file;
 }
 
-// -------------------------
-// Taxonomy Submenu Item Fix
-// -------------------------
+// -----------------------
+// Admin Submenu Items Fix
+// -----------------------
 // 2.2.2: so genre submenu item link is set to current (bold)
 // 2.3.0: change action to admin_enqueue_scripts
-add_action( 'admin_enqueue_scripts', 'radio_station_taxonomy_submenu_fix', 11 );
-function radio_station_taxonomy_submenu_fix() {
+add_action( 'admin_enqueue_scripts', 'radio_station_admin_submenu_fix', 11 );
+function radio_station_admin_submenu_fix() {
 
 	global $pagenow;
-	if ( ( 'edit-tags.php' === $pagenow ) && isset( $_GET['taxonomy'] ) ) {
+	
+	// 2.7.3: fix for undefined variable warning
+	$js = '';
+	
+	// 2.7.3: added check for term edit pages
+	if ( ( ( 'edit-tags.php' === $pagenow ) || ( 'term.php' == $pagenow ) ) && isset( $_GET['taxonomy'] ) ) {
 
 		$js = '';
-		if ( RADIO_STATION_GENRES_SLUG == sanitize_text_field( $_GET['taxonomy'] ) ) {
-			// 2.5.18: change top level page slug to radio-content
-			$js = "jQuery('#toplevel_page_radio-content ul li').each(function() {
-	    		if (jQuery(this).find('a').attr('href') == 'edit-tags.php?taxonomy=" . esc_js( RADIO_STATION_GENRES_SLUG ) . "') {
-		    		jQuery(this).addClass('current').find('a').addClass('current').attr('aria-current', 'page');
-			    }
-		    });";
-		}
-
+		$taxonomy = sanitize_text_field( wp_unslash( $_GET['taxonomy'] ) );
 		// 2.3.0: add fix for language taxonomy also
-		if ( RADIO_STATION_LANGUAGES_SLUG == sanitize_text_field( $_GET['taxonomy'] ) ) {
+		// 2.7.3: added check for pro taxonomies
+		$taxonomies = array( RADIO_STATION_GENRES_SLUG, RADIO_STATION_LANGUAGES_SLUG );
+		if ( defined( 'RADIO_STATION_TOPICS_SLUG' ) ) {
+			$pro_taxes = array( RADIO_STATION_TOPICS_SLUG, RADIO_STATION_GUESTS_SLUG );
+			$taxonomies = array_merge( $taxonomies, $pro_taxes );
+		}
+		
+		// 2.7.3: simplified matching for specified taxonomy
+		if ( in_array( $taxonomy, $taxonomies ) ) {
 			// 2.5.18: change top level page slug to radio-content
 			$js = "jQuery('#toplevel_page_radio-content ul li').each(function() {
-	    		if (jQuery(this).find('a').attr('href') == 'edit-tags.php?taxonomy=" . esc_js( RADIO_STATION_LANGUAGES_SLUG ) . "') {
+	    		if (jQuery(this).find('a').attr('href') == 'edit-tags.php?taxonomy=" . esc_js( $taxonomy ) . "') {
 		    		jQuery(this).addClass('current').find('a').addClass('current').attr('aria-current', 'page');
 			    }
 		    });";
-		}
-
-		// --- enqueue script inline ---
-		// 2.3.0: enqueue instead of echoing
-		if ( '' != $js ) {
-			// 2.5.0: use radio_station_add_inline_script
-			radio_station_add_inline_script( 'radio-station-admin', $js );
 		}
 	}
+
+	// 2.7.3: add post types checking for post-new.php
+	$post_types = array( RADIO_STATION_SHOW_SLUG, RADIO_STATION_PLAYLIST_SLUG, RADIO_STATION_OVERRIDE_SLUG, RADIO_STATION_HOST_SLUG, RADIO_STATION_PRODUCER_SLUG );
+	if ( defined( 'RADIO_STATION_EPISODE_SLUG' ) ) {
+		$post_types[] = RADIO_STATION_EPISODE_SLUG;
+	}
+	if ( ( 'post-new.php' == $pagenow ) && isset( $_GET['post_type'] ) ) {
+		$post_type = sanitize_text_field( wp_unslash( $_GET['post_type'] ) );
+		if ( in_array( $post_type, $post_types ) ) {
+			$js = "jQuery('#toplevel_page_radio-content ul li').each(function() {
+	    		if (jQuery(this).find('a').attr('href') == 'edit.php?post_type=" . esc_js( $post_type ) . "') {
+		    		jQuery(this).addClass('current').find('a').addClass('current').attr('aria-current', 'page');
+			    }
+		    });";
+		}
+	}
+	
+	// --- enqueue script inline ---
+	// 2.3.0: enqueue instead of echoing
+	if ( '' != $js ) {
+		// 2.5.0: use radio_station_add_inline_script
+		radio_station_add_inline_script( 'radio-station-admin', $js );
+	}
+
 }
 
 // -----------------------------------------
@@ -570,22 +1773,22 @@ function radio_station_role_editor() {
 	// 2.4.0.3: change text to reflect inclusion in Pro
 	echo esc_html( __( 'Radio Station Pro includes a Role Assignment Interface so you can easily assign Radio Station roles to any user.', 'radio-station' ) ) . '<br>';
 
-	// TODO: maybe add picture of role editing interface ?
+	// TODO: add screenshot of role editing interface
 
 	// --- Pro upgrade link ---
 	// 2.5.0: add direct upgrade link
 	$pricing_url = add_query_arg( 'page', 'radio-station-pricing', admin_url( 'admin.php' ) );
-	echo '<a href="' . esc_url( $pricing_url ) . '" target="_blank">';
+	echo '<a href="' . esc_url( $pricing_url ) . '" target="_blank" class="upgrade-link">';
 		echo esc_html( __( 'Upgrade Now', 'radio-station' ) );
 	echo '</a>';
 	echo '&nbsp; | &nbsp;';
 
 	// --- Pro details/pricing link ---
-	$upgrade_url = radio_station_get_upgrade_url();
-	echo '<a href="' . esc_url( $upgrade_url ) . '" target="_blank">';
+	// 2.7.3: add upgrade link class
+	echo '<a href="' . esc_url( RADIO_STATION_PRO_URL ) . '" target="_blank" class="upgrade-link">';
 		// echo esc_html( __( 'Upgrade to Radio Station Pro', 'radio-station' ) );
 		echo esc_html( __( 'Find out more about Radio Station Pro', 'radio-station' ) );
-	echo ' &rarr;</a>.';
+	echo '</a> &rarr;';
 	echo '<br><br>';
 }
 
@@ -620,28 +1823,66 @@ function radio_station_plugin_docs_page() {
 	// --- include help file template ---
 	// include RADIO_STATION_DIR . '/templates/help.php';
 
+	// --- output documentation pages ---
+	radio_station_plugin_docs_pages();
+
+	// --- output announcement content ---
+	// radio_station_announcement_content( false );
+
+}
+
+// -----------------------
+// Output Plugin Page Docs
+// -----------------------
+// 2.7.3: add quickstart argument to get separately
+function radio_station_plugin_docs_pages( $quickstart = false ) {
+
 	// --- include markdown reader ---
 	include_once RADIO_STATION_DIR . '/reader.php';
 
+	$quickstart_content = '';
 	$docs = scandir( RADIO_STATION_DIR . '/docs/' );
 	$docs[] = 'CHANGELOG.md';
 	foreach ( $docs as $doc ) {
 		if ( !in_array( $doc, array( '.', '..' ) ) ) {
 			$id = str_replace( '.md', '', $doc );
 			echo '<div id="doc-page-' . esc_attr( strtolower( $id ) ) . '" class="doc-page"';
-			if ( 'index' != $id ) {
+			if ( $quickstart || ( 'index' != $id ) ) {
 				echo ' style="display:none;"';
 			}
 			echo '>';
+
 				// 2.5.6: use wp_kses with allowed HTML
 				$allowed = radio_station_allowed_html( 'content', 'docs' );
-				echo wp_kses( radio_station_parse_doc( $id ), $allowed );
+				$content = radio_station_parse_doc( $id );
+
+				// 2.7.3: maybe extract quickstart section from index doc
+				if ( $quickstart && ( 'index' == $id ) ) {
+					$find = '<a id="quickstart-guide" name="quickstart-guide"></a>';
+					$pos = strpos( $content, $find ) + strlen( $find );
+					$chunks = str_split( $content, $pos );
+					$before = $chunks[0];
+					unset( $chunks[0] );
+					$rem = implode( '', $chunks );
+					$find = '<a id=';
+					$posb = strpos( $rem, $find );
+					$chunks = str_split( $rem, $posb );
+					$quickstart_content = $chunks[0];
+					unset( $chunks[0] );
+					$after = implode( '', $chunks );
+					$content = $before . $after;
+				}
+
+				echo wp_kses( $content, $allowed );
+				
 			echo '</div>' . "\n";
 		}
 	}
 
 	// 2.5.6: added jquery onclick function to replace onclick attributes
-	echo "<script>jQuery('.doc-link').on('click',function(){ref = jQuery(this).attr('id').replace('-doc-link',''); radio_load_doc(ref);});
+	echo "<script>jQuery('.doc-link').on('click',function() {
+		ref = jQuery(this).attr('id').replace('-doc-link',''); radio_load_doc(ref);
+	});
 	function radio_load_doc(id) {
 		pages = document.getElementsByClassName('doc-page');
 		for (i = 0; i < pages.length; i++) {pages[i].style.display = 'none';}
@@ -658,7 +1899,8 @@ function radio_station_plugin_docs_page() {
 		}
 	}</script>" . "\n";
 
-	echo '<style>.doc-page {padding: 20px 40px 20px 10px;}
+	echo '<style>.doc-link {cursor: pointer;}
+	.doc-page {padding: 20px 40px 20px 10px;}
 	.doc-page, .doc-page p {font-size: 14px;}
 	.doc-page table {padding: 10px; background-color: #F9F9F9; border: 1px solid #CCC; border-radius: 10px;}
 	.doc-page th {text-align: left; padding: 7px 14px;}
@@ -670,10 +1912,42 @@ function radio_station_plugin_docs_page() {
 	h3.docs-heading {font-size: 1.3em;}
 	h4.docs-heading {font-size: 1.1em;}
 	</style>' . "\n";
+	
+	return $quickstart_content;
+}
 
-	// --- output announcement content ---
-	radio_station_announcement_content( false );
+// ---------------------
+// AJAX: Plugin Doc Page
+// ---------------------
+// 2.7.3: added for displaying specific docs page in thickbox
+add_action( 'wp_ajax_radio_doc_page', 'radio_station_plugin_doc_page' );
+function radio_station_plugin_doc_page() {
 
+	radio_station_plugin_docs_pages();
+
+	// --- output docs page ---
+	$doc = sanitize_text_field( wp_unslash( $_REQUEST['docs'] ) );
+	if ( strstr( $doc, '/' ) ) {
+		$parts = explode( '/', $doc );
+		$doc = $parts[0];
+		$anchor = $parts[1];
+	}
+	
+	// --- switch to requested docs page ---
+	echo "<script>id = '" . esc_js( $doc ) . "'; radio_load_doc(id);" . "\n";
+	
+	// --- maybe scroll to options anchor/key ---
+	if ( isset( $anchor ) ) {
+		echo "var anchor = '" . esc_js( $anchor ) . "';
+		setTimeout(function() { 
+			el = document.getElementById(anchor);
+			container = document.getElementById('TB_ajaxContent');
+			if (el && container) {container.scrollTop += el.getBoundingClientRect().top - container.getBoundingClientRect().top;}
+		}, 1000);" . "\n";
+	}
+	echo "</script>" . "\n";
+	
+	exit;
 }
 
 // -----------------------
@@ -879,11 +2153,14 @@ function radio_station_playlist_export_page() {
 // Get Plugin Upgrade Notice
 // -------------------------
 // 2.3.0: added to get plugin upgrade notice
-function radio_station_get_upgrade_notice() {
+// 2.7.3: add slug argument to get Pro upgrade notices
+function radio_station_get_upgrade_notice( $pluginslug = false ) {
 
 	// --- check updates transient for upgrade notices ---
 	$notice = false;
-	$pluginslug = RADIO_STATION_SLUG;
+	if ( !$pluginslug) {
+		$pluginslug = RADIO_STATION_SLUG;
+	}
 	$pluginupdates = get_site_transient( 'update_plugins' );
 	if ( RADIO_STATION_DEBUG ) {
 		echo '<span style="display:none;">Update Transient: ' . esc_html( print_r( $pluginupdates, true ) ) . '</span>';
@@ -1021,7 +2298,7 @@ function radio_station_plugin_update_message( $plugin_data, $response ) {
 // ---------------------------
 add_action( 'admin_notices', 'radio_station_admin_update_notice' );
 function radio_station_admin_update_notice() {
-	// --- do not display on settings page ---
+	// --- do not display on plugin page ---
 	if ( isset( $_GET['page'] ) && ( 'radio-station' === sanitize_text_field( $_GET['page'] ) ) ) {
 		return;
 	}
@@ -1065,21 +2342,21 @@ function radio_station_update_notice() {
 	// --- output update available notice ---
 	echo '<div id="radio-station-update-' . esc_attr( $notice['update_id'] ) . '" class="notice update-nag" style="position:relative;">' . "\n";
 
-		echo '<ul class="rs-notice-box">' . "\n";
+		echo '<ul style="list-style:none;">' . "\n";
 
 			if ( isset( $notice['icon_url'] ) ) {
-				echo '<li class="rs-notice-icon">' . "\n";
-					echo '<img class="rs-notice-logo" src="' . esc_url( $notice['icon_url'] ) . '">' . "\n";
+				echo '<li style="display:inline-block; vertical-align:top; margin-right:40px;">' . "\n";
+					echo '<img src="' . esc_url( $notice['icon_url'] ) . '" style="width:75px; height: 75px;">' . "\n";
 				echo '</li>' . "\n";
 			}
 
-			echo '<li style="text-align:center; line-height:1.8em;">' . "\n";
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top; margin-right:40px; line-height:1.8em;">' . "\n";
 				echo esc_html( __( 'A new version of', 'radio-station' ) ) . '<br>' . "\n";
 				echo '<b><span style="font-size:1.2em;">' . esc_html( __( 'Radio Station', 'radio-station' ) ) . '</span></b><br>' . "\n";
 				echo esc_html( __( 'is available.', 'radio-station' ) ) . "\n";
 			echo '</li>' . "\n";
 
-			echo '<li style="max-width:600px;">' . "\n";
+			echo '<li style="display:inline-block; vertical-align:top; margin-right:40px; max-width:600px;">' . "\n";
 			echo '<b>' . esc_html( __( 'Take a moment to Update for a better experience. In this update', 'radio-station' ) ) . ":</b><br>" . "\n";
 				echo '<ul style="padding:0; list-style:disc;">' . "\n";
 					foreach ( $notice['lines'] as $i => $line ) {
@@ -1092,11 +2369,12 @@ function radio_station_update_notice() {
 				echo '</ul>' . "\n";
 			echo '</li>' . "\n";
 
-			echo '<li class="rs-notice-actions">' . "\n";
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top;">' . "\n";
 				echo '<a class="button button-primary" href="' . esc_url( $update_url ) . '">' . esc_html( __( 'Update Now', 'radio-station' ) ) . '</a>' . "\n";
-				// 2.7.1: link to the WordPress.org changelog instead of $notice['url'], which
-				// points to a blog post that may not exist yet for a given release
-				echo '<a class="button" href="https://wordpress.org/plugins/radio-station/#developers" target="_blank">' . esc_html( __( 'Full Update Details', 'radio-station' ) ) . ' &rarr;</a>' . "\n";
+				if ( '' != $notice['url'] ) {
+					echo '<br><br>' . "\n";
+					echo '<a class="button" href="' . esc_url( $notice['url'] ) . '" target="_blank">' . esc_html( __( 'Full Update Details', 'radio-station' ) ) . ' &rarr;</a>' . "\n";
+				}
 			echo '</li>' . "\n";
 
 		echo '</ul>' . "\n";
@@ -1155,22 +2433,22 @@ function radio_station_notice() {
 	echo '<div id="radio-station-notice-' . esc_attr( $notice['id'] ) . '" class="notice notice-info" style="position:relative;">' . "\n";
 
 		// --- output plugin notice text ---
-		// 2.7.1: logo is the sole item in its own left column, matching the
-		// layout of radio_station_announcement_content() — all other
-		// content (title, details, actions) sits in the column(s) to its right
-		echo '<ul class="rs-notice-box">' . "\n";
+		echo '<ul style="list-style:none;">' . "\n";
 
-			// --- plugin logo ---
-			$icon_url = plugins_url( 'images/radio-station-original-logo-400x75.png', RADIO_STATION_FILE );
-			echo '<li class="rs-notice-icon">' . "\n";
-				echo '<img class="rs-notice-logo" src="' . esc_url( $icon_url ) . '" alt="' . esc_attr__( 'Radio Station', 'radio-station' ) . '">' . "\n";
+			// --- plugin icon ---
+			$icon_url = plugins_url( 'images/radio-station.png', RADIO_STATION_FILE );
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top; margin-right:40px; line-height:1.8em;">' . "\n";
+				echo '<img src="' . esc_url( $icon_url ) . '" style="width:75px; height:75px;">' . "\n";
 			echo '</li>' . "\n";
 
-			// --- notice title + details ---
-			echo '<li style="font-size:16px; line-height:22px; max-width:600px;">' . "\n";
-				echo '<div style="margin-bottom:10px;">' . "\n";
-					echo '<b style="font-size:1.2em;">' . esc_html( __( 'Update Notice', 'radio-station' ) ) . '</b>' . "\n";
-				echo '</div>' . "\n";
+			// --- notice title ---
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top; margin-right:40px; line-height:1.8em;">' . "\n";
+				echo '<b><span style="font-size:1.2em;">' . esc_html( __( 'Radio Station', 'radio-station' ) ) . '</span></b><br>' . "\n";
+				echo '<b>' . esc_html( __( 'Update Notice', 'radio-station' ) ) . '</b>' . "\n";
+			echo '</li>' . "\n";
+
+			// --- notice details ---
+			echo '<li style="display:inline-block; vertical-align:top; margin-right:40px; font-size:16px; line-height:22px; max-width:600px;">' . "\n";
 				echo '<div style="margin-bottom:10px;">' . "\n";
 					echo '<b>' . esc_html( __( 'Thanks for Updating! You can enjoy these improvements now', 'radio-station' ) ) . '</b>:' . "\n";
 				echo '</div>' . "\n";
@@ -1182,17 +2460,15 @@ function radio_station_notice() {
 						echo '<li style="text-indent:20px;">' . wp_kses( $line, $allowed ) . '</li>' . "\n";
 					}
 				echo '</ul>' . "\n";
-
-				// --- link to changelog ---
-				// 2.7.1: moved below the updates list, out of the actions column
-				// 2.7.1: link to the WordPress.org changelog instead of $notice['url'], which
-				// points to a blog post that may not exist yet for a given release
-				echo '<div style="margin-top:10px;">' . "\n";
-					echo '<a class="button" href="https://wordpress.org/plugins/radio-station/#developers" target="_blank">' . esc_html( __( 'Full Update Details', 'radio-station' ) ) . ' &rarr;</a>' . "\n";
-				echo '</div>' . "\n";
 			echo '</li>' . "\n";
 
-			echo '<li class="rs-notice-actions">' . "\n";
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top;">' . "\n";
+
+				// --- link to update blog post ---
+				if ( isset( $notice['url'] ) && ( '' != $notice['url'] ) ) {
+					echo '<a class="button" href="' . esc_url( $notice['url'] ) . '">' . esc_html( __( 'Full Update Details', 'radio-station' ) ) . ' &rarr;</a>' . "\n";
+					echo '<br><br>' . "\n";
+				}
 
 				// --- link to settings page ---
 				if ( !isset( $_REQUEST['page'] ) || ( 'radio-station' !== sanitize_text_field( $_REQUEST['page'] ) ) ) {
@@ -1210,7 +2486,7 @@ function radio_station_notice() {
 		$dismiss_url = add_query_arg( 'notice', $notice['id'], $dismiss_url );
 		$dismiss_url = add_query_arg( 'nonce', wp_create_nonce( 'radio_station_notice' ), $dismiss_url );
 		echo '<div style="position:absolute; top:20px; right: 20px;">' . "\n";
-			echo '<a href="' . esc_url( $dismiss_url ) . '" target="radio-station-notice-iframe" id+style="text-decoration:none;">' . "\n";
+			echo '<a href="' . esc_url( $dismiss_url ) . '" target="radio-station-notice-iframe" style="text-decoration:none;">' . "\n";
 			echo '<span class="dashicons dashicons-dismiss" title="' . esc_attr( __( 'Dismiss this Notice', 'radio-station' ) ) . '"></span></a>' . "\n";
 		echo '</div>' . "\n";
 
@@ -1286,18 +2562,165 @@ function radio_station_get_notices() {
 	return $notices;
 }
 
-// ---------------------
-// AJAX Mark Notice Read
-// ---------------------
+// ----------------------------
+// Display Plugin Announcements
+// ----------------------------
+add_action( 'admin_notices', 'radio_station_announcements' );
+function radio_station_announcements() {
+
+	if ( !current_user_can( 'update_plugins' ) ) {
+		return;
+	}
+	$user_id = get_current_user_id();
+
+	// --- get latest notice ---
+	$announcements = radio_station_get_announcements();
+	if ( RADIO_STATION_DEBUG ) {
+		echo '<span style="display:none;">Announcements: ' . esc_html( print_r( $announcements, true ) ) . '</span>' . PHP_EOL;
+	}
+	if ( count( $announcements ) < 1 ) {
+		return;
+	}
+	$announcement_ids = array_keys( $announcements );
+	$i = max( $announcement_ids );
+	$announcement = $announcements[$i];
+
+	if ( RADIO_STATION_DEBUG ) {
+		echo '<span style="display:none;">Latest Announcement: ' . esc_html( print_r( $announcement, true ) ) . '</span>' . "\n";
+	}
+
+	// --- display plugin announcement ---
+	$custom = $announcement['custom'];
+	echo '<div id="radio-station-announcement-' . esc_attr( $announcement['id'] ) . '" class="notice notice-info" style="position:relative;">' . "\n";
+
+		// --- output plugin announcement text ---
+		echo '<ul style="list-style:none;">' . "\n";
+
+			// --- plugin name/icon ---
+			$icon_url = plugins_url( 'images/radio-station.png', RADIO_STATION_FILE );
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top; margin-right:40px; line-height:1.8em;">' . "\n";
+				echo '<b><span style="font-size:1.2em;">' . esc_html( __( 'Radio Station', 'radio-station' ) ) . '</span></b><br>' . "\n";
+				echo '<img src="' . esc_url( $icon_url ) . '" style="width:75px; height:75px;">' . "\n";
+			echo '</li>' . "\n";
+
+			// --- announcement details ---
+			echo '<li style="display:inline-block; vertical-align:top; margin-right:40px; font-size:16px; line-height:22px; max-width:600px;">' . "\n";
+				echo '<b>' . esc_html( $announcement['title'] ) . '</b><br>' . "\n";
+				if ( ( '' != $custom['banner_url'] ) && ( '' != $custom['banner_link'] ) ) {
+					echo '<a href="' . esc_url_raw( $custom['banner_link'] ) . '" target="_blank">';
+						echo '<img src="' . esc_url_raw( $custom['banner_url'] ) . '" style="max-width:100%;">';
+					echo '</a>' . "\n";
+				}
+				if ( '' != $custom['content'] ) {
+					$allowed = radio_station_allowed_html( 'content', 'notice' );
+					echo wp_kses( $custom['content'], $allowed ) . "\n";
+				}			
+			echo '</li>' . "\n";
+
+			// --- link to announcement blog post ---
+			echo '<li style="display:inline-block; text-align:center; vertical-align:top;">' . "\n";
+				if ( isset( $announcement['content'] ) && $announcement['content'] ) {
+					echo '<a class="button" href="' . esc_url( $announcement['permalink'] ) . '">' . esc_html( __( 'Full Details', 'radio-station' ) ) . ' &rarr;</a>' . "\n";
+					echo '<br><br>' . "\n";
+				}
+			echo '</li>' . "\n";
+
+		echo '</ul>' . "\n";
+
+		// --- announcement dismissal button ---
+		$dismiss_url = add_query_arg( 'action', 'radio_station_notice_dismiss', admin_url( 'admin-ajax.php' ) );
+		$dismiss_url = add_query_arg( 'announcement', $announcement['id'], $dismiss_url );
+		$dismiss_url = add_query_arg( 'nonce', wp_create_nonce( 'radio_station_notice' ), $dismiss_url );
+		echo '<div style="position:absolute; top:20px; right: 20px;">' . "\n";
+			echo '<a href="' . esc_url( $dismiss_url ) . '" target="radio-station-notice-iframe" style="text-decoration:none;">' . "\n";
+			echo '<span class="dashicons dashicons-dismiss" title="' . esc_attr( __( 'Dismiss this Notice', 'radio-station' ) ) . '"></span></a>' . "\n";
+		echo '</div>' . "\n";
+
+	// --- close notice wrap ---
+	echo '</div>' . "\n";
+
+	// --- notice dismissal iframe (once only) ---
+	radio_station_admin_notice_iframe();
+
+}
+
+// -----------------
+// Get Announcements
+// -----------------
+// 2.7.3: added for announcement parsing
+function radio_station_get_announcements() {
+	
+	$rss_feed = get_transient( 'radio_station_feed' );
+	if ( !$rss_feed || isset( $_GET['rs-feed-test'] ) ) {
+		$base_url = RADIO_STATION_PRO_URL;
+		$rss_url =  $base_url . 'feed/';
+		$rss_url = add_query_arg( 'post_type', 'post', $rss_url );
+		$rss_url = add_query_arg( 'posts_per_page', '100', $rss_url );
+		if ( isset( $_GET['rs-feed-test'] ) ) {
+			$rss_url = add_query_arg( 'test-feed', '1', $rss_url );
+		}
+		$feed = radio_station_fetch_feed( $rss_url );
+		if ( !$feed && is_wp_error( $feed ) ) {
+			return array();
+		}
+		$rss_feed = radio_station_process_feed_items( $feed );
+		if ( RADIO_STATION_DEBUG ) {
+			echo '<span style="display: none;">Radio Station Processed Feed Items: ' . print_r( $rss_feed, true ) . '</span>';
+		}
+		if ( !$rss_feed ) {
+			return array();
+		}
+		if ( !isset( $_GET['rs-feed-test'] ) ) {
+			set_transient('radio_station_feed', $rss_feed, ( 24 * 60 * 60 ) );
+		}
+	}
+
+	if ( $rss_feed && is_array( $rss_feed ) && ( count( $rss_feed ) > 0 ) ) {
+
+		// --- bug out if already read ---
+		$read = get_option( 'radio_station_read_announcements' );
+		if ( RADIO_STATION_DEBUG ) {
+			echo '<span style="display:none;">Read Announcements: ' . esc_html( print_r( $read, true ) ) . '</span>' . "\n";
+		}
+
+		$now = time();
+		$announcements = array();
+		$user_id = get_current_user_id();
+		foreach ( $rss_feed as $item ) {
+			if ( isset( $item['cats'] ) && is_array( $item['cats'] ) && in_array( 'announcements', $item['cats'] ) && isset( $item['custom'] ) ) {
+				$custom = $item['custom'];
+				if ( isset( $custom['starts'] ) && isset( $custom['ends'] ) ) {
+					if ( ( ( '' != $custom['banner_url'] ) && ( '' != $custom['banner_link'] ) ) || ( '' != $custom['content'] ) ) {
+						$id = $item['id'];
+						if ( !$read || !isset( $read[$id] ) || !is_array( $read[$id] ) || !in_array( $user_id, $read[$id] ) ) {
+							if ( ( $now > $custom['starts'] ) && ( $now < $custom['ends'] ) ) {							
+								$announcements[] = $item;
+							}
+						}
+					}
+				}
+			}
+		}
+
+	}
+	return $announcements;
+	
+}
+
+// ----------------------
+// AJAX: Mark Notice Read
+// ----------------------
 // 2.3.0: added for plugin notice dismissal
 add_action( 'wp_ajax_radio_station_notice_dismiss', 'radio_station_notice_dismiss' );
 function radio_station_notice_dismiss() {
-	if ( current_user_can( 'manage_options' ) || current_user_can( 'update_plugins' ) ) {
+	if ( current_user_can( 'update_plugins' ) ) {
 
 		// 2.5.8: added extra nonce check
 		if ( !wp_verify_nonce( sanitize_text_field( $_REQUEST['nonce'] ), 'radio_station_notice' ) ) {
 			exit;
 		}
+		
+		$user_id = get_current_user_id();
 		
 		if ( isset( $_GET['notice'] ) ) {
 
@@ -1326,6 +2749,26 @@ function radio_station_notice_dismiss() {
 			$upgrades[$upgrade] = '1';
 			update_option( 'radio_station_read_upgrades', $upgrades );
 			echo "<script>parent.document.getElementById('radio-station-update-" . esc_js( $upgrade ) . "').style.display = 'none';</script>" . "\n";
+
+		} elseif ( isset( $_GET['announcement'] ) ) {
+
+			// 2.7.3: add announcement dismissal by user
+			$announcement = absint( $_GET['announcement'] );
+			if ( $announcement < 0 ) {
+				return;
+			}
+			$announcements = get_option( 'radio_station_read_announcements' );
+			if ( !$announcements ) {
+				$announcements = array();
+			}
+			if ( isset( $announcements[$announcement] ) && is_array( $announcements[$announcement] ) ) {
+				$announcements[$announcement][] = $user_id;
+			} else {
+				$announcements[$announcement] = array( $user_id );
+			}
+
+			update_option( 'radio_station_read_announcements', $announcements );
+			echo "<script>parent.document.getElementById('radio-station-announcement-" . esc_js( $announcement ) . "').style.display = 'none';</script>" . "\n";
 
 		}
 	}
@@ -1394,78 +2837,14 @@ function radio_station_settings_page_top() {
 	echo '<br>' . "\n";
 }
 
-// ------------------------------
-// Plugin Settings Page Cards Row
-// ------------------------------
-// 2.7.1: three equal-width cards (Support/Patreon, Upgrade to PRO, Newsletter
-// signup) rendered on admin_page_middle, between the header and the tab
-// navigation. Replaces the old header Patreon row (previously in
-// radio_station_custom_admin_header()) and the standalone newsletter card.
-add_action( 'radio_station_admin_page_middle', 'radio_station_settings_page_cards' );
-function radio_station_settings_page_cards() {
-
-	$patreon_btn = plugins_url( 'images/patreon-button.jpg', RADIO_STATION_FILE );
-
-	// --- 2.8.3: hide the Support/Upgrade/Stream Player cards and expand the
-	// newsletter card to full width once Radio Station PRO is active ---
-	$is_pro = defined( 'RADIO_STATION_PRO_FILE' );
-	$row_class = $is_pro ? 'rs-cards-row-pro' : 'rs-cards-row-free';
-
-	echo '<div class="rs-cards-row ' . esc_attr( $row_class ) . '">' . "\n";
-
-		if ( !$is_pro ) {
-
-			// --- card 1: support / patreon ---
-			echo '<div class="rs-card rs-card-support">' . "\n";
-				echo '<h3 class="rs-card-title">' . esc_html__( 'Support Radio Station Development', 'radio-station' ) . '</h3>' . "\n";
-				echo '<p class="rs-card-text">'
-					. esc_html__( 'Help support this project to make improvements, modifications and introduce new features!', 'radio-station' ) . ' '
-					. esc_html__( 'We invite you to', 'radio-station' )
-					. ' <a href="' . esc_url( RADIO_STATION_PATREON ) . '" target="_blank" rel="noopener noreferrer">' . esc_html__( 'Become a Radio Station Patreon Supporter', 'radio-station' ) . '</a> '
-					. esc_html__( 'to make it better for everyone', 'radio-station' ) . '!'
-					. '</p>' . "\n";
-				echo '<div class="rs-card-action">' . "\n";
-					echo '<a href="' . esc_url( RADIO_STATION_PATREON ) . '" target="_blank" rel="noopener noreferrer">' . "\n";
-						echo '<img src="' . esc_url( $patreon_btn ) . '" alt="' . esc_attr__( 'Support on Patreon', 'radio-station' ) . '">' . "\n";
-					echo '</a>' . "\n";
-				echo '</div>' . "\n";
-			echo '</div>' . "\n";
-
-			// --- card 2: upgrade to pro ---
-			echo '<div class="rs-card rs-card-upgrade">' . "\n";
-				echo '<h3 class="rs-card-title">' . esc_html__( 'Upgrade to Radio Station PRO', 'radio-station' ) . '</h3>' . "\n";
-				echo '<p class="rs-card-text">'
-					. esc_html__( 'Use Code:', 'radio-station' ) . ' <b>30OFF</b> '
-					. esc_html__( 'to take 30% OFF of Radio Station PRO by netmix®, which unlocks advanced features, including a Visual Schedule Editor, Episodes, additional Schedule Views, Host and Producer pages, and more!', 'radio-station' )
-					. '</p>' . "\n";
-				echo '<div class="rs-card-action">' . "\n";
-					echo '<a href="' . esc_url( radio_station_get_pricing_url() ) . '" target="_blank" rel="noopener noreferrer" class="rs-card-btn-primary">' . esc_html__( 'Upgrade to PRO', 'radio-station' ) . '</a>' . "\n";
-				echo '</div>' . "\n";
-			echo '</div>' . "\n";
-
-			// --- card 3: stream player pro ---
-			echo '<div class="rs-card rs-card-streamplayer">' . "\n";
-				echo '<h3 class="rs-card-title">' . esc_html__( 'Get Stream Player PRO player bar', 'radio-station' ) . '</h3>' . "\n";
-				echo '<p class="rs-card-text">'
-					. esc_html__( "Let our advanced site-wide, multi-stream persistent audio player bar power your live audio stream. Your listeners will love the player bar experience and they'll never lose your broadcast when refreshing or navigating to another page. Just $5 a month!", 'radio-station' )
-					. '</p>' . "\n";
-				echo '<div class="rs-card-action">' . "\n";
-					echo '<a href="https://streamplayer.pro" target="_blank" rel="noopener noreferrer" class="rs-card-btn-primary">' . esc_html__( 'Install Stream Player PRO', 'radio-station' ) . '</a>' . "\n";
-				echo '</div>' . "\n";
-			echo '</div>' . "\n";
-
-		}
-
-		// --- card 4: newsletter signup ---
-		echo '<div class="rs-card rs-card-newsletter">' . "\n";
-			echo '<h3 class="rs-card-title">' . esc_html__( 'Sign up for News & Updates', 'radio-station' ) . '</h3>' . "\n";
-			echo '<p class="rs-card-text">' . esc_html__( 'Subscribe to our newsletter and receive the latest news and updates about netmix® products and services.', 'radio-station' ) . '</p>' . "\n";
-			echo '<div class="rs-card-action">' . "\n";
-				radio_station_mailchimp_form();
-			echo '</div>' . "\n";
-		echo '</div>' . "\n";
-
-	echo '</div>' . "\n"; // .rs-cards-row
+// ---------------------------
+// Plugin Settings Page Bottom
+// ---------------------------
+// add_action( 'radio_station_admin_page_bottom', 'radio_station_settings_page_bottom' );
+function radio_station_settings_page_bottom() {
+	// 2.3.1: move mailchimp form for listing offer
+	radio_station_mailchimp_form();
+	radio_station_announcement_content( false );
 }
 
 // ------------------------------
@@ -1497,48 +2876,6 @@ function radio_station_listing_offer_notice() {
 	// --- display plugin announcement ---
 	echo '<div id="radio-station-listing-offer-notice" class="notice notice-success" style="position:relative;">' . "\n";
 		radio_station_listing_offer_content();
-	echo '</div>' . "\n";
-
-	// --- notice dismissal frame (once) ---
-	radio_station_admin_notice_iframe();
-}
-
-// -------------------
-// Launch Offer Notice
-// -------------------
-add_action( 'admin_notices', 'radio_station_launch_offer_notice' );
-function radio_station_launch_offer_notice( $rspage = false ) {
-
-	// --- bug out on certain plugin pages ---
-	$pages = array( 'radio-station', 'radio-station-docs' );
-	if ( isset( $_REQUEST['page'] ) && in_array( sanitize_text_field( $_REQUEST['page'] ), $pages ) ) {
-		return;
-	}
-
-	// --- bug out if not admin ---
-	if ( !current_user_can( 'manage_options' ) && !current_user_can( 'update_plugins' ) ) {
-		return;
-	}
-
-	// --- check offer time window ---
-	$now = time();
-	$offer_start = strtotime( '2021-07-20 00:01' );
-	$offer_end = strtotime( '2021-07-26 00:01' );
-	if ( $now > $offer_end ) {
-		return;
-	}
-
-	// --- bug out if already dismissed (by user) ---
-	$user_id = get_current_user_id();
-	$user_ids = get_option( 'radio_station_launch_offer_dismissed' );
-	if ( $user_ids && is_array( $user_ids ) && in_array( $user_id, $user_ids ) ) {
-		return;
-	}
-
-	// --- display plugin announcement ---
-	echo '<div id="radio-station-launch-offer-notice" class="notice notice-success" style="position:relative;">' . "\n";
-		$prelaunch = ( $now < $offer_start ) ? true : false;
-		radio_station_launch_offer_content( true, $prelaunch );
 	echo '</div>' . "\n";
 
 	// --- notice dismissal frame (once) ---
@@ -1624,6 +2961,78 @@ function radio_station_listing_offer_content( $dismissable = true ) {
 
 }
 
+// ---------------------------
+// AJAX: Dismiss Listing Offer
+// ---------------------------
+// 2.3.1: AJAX for free listing notice dismissal
+add_action( 'wp_ajax_radio_station_listing_offer_dismiss', 'radio_station_listing_offer_dismiss' );
+function radio_station_listing_offer_dismiss() {
+
+	// --- bug out if no permissions ---
+	if ( !current_user_can( 'manage_options' ) && !current_user_can( 'update_plugins' ) ) {
+		exit;
+	}
+
+	// 2.5.13: added nonce check
+	$nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
+	$checknonce = wp_verify_nonce( $nonce, 'offer_dismiss' );
+	if ( $checknonce ) {
+
+		// --- set option to dismissed ---
+		update_option( 'radio_station_listing_offer_dismissed', true );
+		if ( isset( $_REQUEST['accept'] ) && ( '1' === sanitize_text_field( $_REQUEST['accept'] ) ) ) {
+			update_option( 'radio_station_listing_offer_accepted', true );
+		}
+
+		// --- hide the announcement in parent frame ---
+		echo "<script>parent.document.getElementById('radio-station-listing-offer-notice').style.display = 'none';</script>" . "\n";
+		
+	}
+	exit;
+}
+
+// -------------------
+// Launch Offer Notice
+// -------------------
+add_action( 'admin_notices', 'radio_station_launch_offer_notice' );
+function radio_station_launch_offer_notice( $rspage = false ) {
+
+	// --- bug out on certain plugin pages ---
+	$pages = array( 'radio-station', 'radio-station-docs' );
+	if ( isset( $_REQUEST['page'] ) && in_array( sanitize_text_field( $_REQUEST['page'] ), $pages ) ) {
+		return;
+	}
+
+	// --- bug out if not admin ---
+	if ( !current_user_can( 'manage_options' ) && !current_user_can( 'update_plugins' ) ) {
+		return;
+	}
+
+	// --- check offer time window ---
+	$now = time();
+	$offer_start = strtotime( '2021-07-20 00:01' );
+	$offer_end = strtotime( '2021-07-26 00:01' );
+	if ( $now > $offer_end ) {
+		return;
+	}
+
+	// --- bug out if already dismissed (by user) ---
+	$user_id = get_current_user_id();
+	$user_ids = get_option( 'radio_station_launch_offer_dismissed' );
+	if ( $user_ids && is_array( $user_ids ) && in_array( $user_id, $user_ids ) ) {
+		return;
+	}
+
+	// --- display plugin announcement ---
+	echo '<div id="radio-station-launch-offer-notice" class="notice notice-success" style="position:relative;">' . "\n";
+		$prelaunch = ( $now < $offer_start ) ? true : false;
+		radio_station_launch_offer_content( true, $prelaunch );
+	echo '</div>' . "\n";
+
+	// --- notice dismissal frame (once) ---
+	radio_station_admin_notice_iframe();
+}
+
 // --------------------
 // Launch Offer Content
 // --------------------
@@ -1699,7 +3108,7 @@ function radio_station_launch_offer_content( $dismissable = true, $prelaunch = f
 
 	// --- dismiss notice icon ---
 	if ( $dismissable ) {
-		echo '<div style="position:absolute; top:20px; right: 20px;">' . "\n";
+		echo '<div style="position:absolute; top:20px; right:20px;">' . "\n";
 			echo '<a href="' . esc_url( $dismiss_url ) . '" target="radio-station-notice-iframe" style="text-decoration:none;">' . "\n";
 				echo '<span class="dashicons dashicons-dismiss" title="' . esc_html( __( 'Dismiss this Notice', 'radio-station' ) ) . '"></span>' . "\n";
 			echo '</a>' . "\n";
@@ -1716,38 +3125,8 @@ function radio_station_launch_offer_content( $dismissable = true, $prelaunch = f
 }
 
 // --------------------------
-// Dismiss Free Listing Offer
+// AJAX: Dismiss Launch Offer
 // --------------------------
-// 2.3.1: AJAX for free listing notice dismissal
-add_action( 'wp_ajax_radio_station_listing_offer_dismiss', 'radio_station_listing_offer_dismiss' );
-function radio_station_listing_offer_dismiss() {
-
-	// --- bug out if no permissions ---
-	if ( !current_user_can( 'manage_options' ) && !current_user_can( 'update_plugins' ) ) {
-		exit;
-	}
-
-	// 2.5.13: added nonce check
-	$nonce = sanitize_text_field( $_REQUEST['_wpnonce'] );
-	$checknonce = wp_verify_nonce( $nonce, 'offer_dismiss' );
-	if ( $checknonce ) {
-
-		// --- set option to dismissed ---
-		update_option( 'radio_station_listing_offer_dismissed', true );
-		if ( isset( $_REQUEST['accept'] ) && ( '1' === sanitize_text_field( $_REQUEST['accept'] ) ) ) {
-			update_option( 'radio_station_listing_offer_accepted', true );
-		}
-
-		// --- hide the announcement in parent frame ---
-		echo "<script>parent.document.getElementById('radio-station-listing-offer-notice').style.display = 'none';</script>" . "\n";
-		
-	}
-	exit;
-}
-
-// --------------------
-// Dismiss Launch Offer
-// --------------------
 // 2.3.3.9: AJAX for free listing notice dismissal
 add_action( 'wp_ajax_radio_station_launch_offer_dismiss', 'radio_station_launch_offer_dismiss' );
 function radio_station_launch_offer_dismiss() {
@@ -1831,17 +3210,16 @@ function radio_station_announcement_notice() {
 // 2.2.2: added simple patreon supporter blurb
 function radio_station_announcement_content( $dismissable = true ) {
 
-	echo '<ul class="rs-notice-box">' . "\n";
+	echo '<ul style="list-style:none;">' . "\n";
 
-		// --- plugin logo ---
-		// 2.7.1: use wide Radio Station logo instead of the old square icon
-		$plugin_image = plugins_url( 'images/radio-station-original-logo-400x75.png', RADIO_STATION_FILE );
-		echo '<li class="rs-notice-icon">' . "\n";
-			echo '<img class="rs-notice-logo" src="' . esc_url( $plugin_image ) . '" alt="' . esc_attr__( 'Radio Station', 'radio-station' ) . '">' . "\n";
+		// --- plugin image ---
+		$plugin_image = plugins_url( 'images/radio-station.png', RADIO_STATION_FILE );
+		echo '<li style="display:inline-block; vertical-align:middle;">' . "\n";
+			echo '<img src="' . esc_url( $plugin_image ) . '" height="100" width="100">' . "\n";
 		echo '</li>' . "\n";
 
 		// --- takeover announcement ---
-		echo '<li style="font-size:16px; line-height:24px;">' . "\n";
+		echo '<li style="display:inline-block; vertical-align:middle; margin-left:40px; font-size:16px; line-height:24px;">' . "\n";
 			echo '<b style="font-size:17px;">' . esc_html( __( 'Help support us to make improvements, modifications and introduce new features!', 'radio-station' ) ) . '</b><br>' . "\n";
 			echo esc_html( __( 'With over a thousand radio station users thanks to the original plugin author Nikki Blight', 'radio-station' ) ) . ', <br>' . "\n";
 			echo esc_html( __( 'since June 2019', 'radio-station' ) ) . ', ' . "\n";
@@ -1855,7 +3233,7 @@ function radio_station_announcement_content( $dismissable = true ) {
 				echo esc_html( __( 'Become a Radio Station Patreon Supporter', 'radio-station' ) ) . "\n";
 			echo '</a> ' . esc_html( __( 'to make it better for everyone', 'radio-station' ) ) . '!' . "\n";
 		echo '</li>' . "\n";
-		echo '<li class="rs-notice-actions">' . "\n";
+		echo '<li style="display:inline-block; text-align:center; vertical-align:middle; margin-left:40px;">' . "\n";
 
 			$button = radio_station_patreon_button( 'radiostation' );
 			// 2.5.0: added wp_kses to button output
@@ -1865,8 +3243,8 @@ function radio_station_announcement_content( $dismissable = true ) {
 			// 2.2.7: added WordPress.Org star rating link
 			// 2.3.0: only show for dismissable notice
 			if ( $dismissable ) {
-				echo '<a class="notice-link rs-notice-rate-link" href="https://wordpress.org/support/plugin/radio-station/reviews/#new-post" target="_blank">' . "\n";
-					echo '<span style="color:#FC5;" class="dashicons dashicons-star-filled"></span> ' . "\n";
+				echo '<br><br><span style="color:#FC5;" class="dashicons dashicons-star-filled"></span> ' . "\n";
+				echo '<a class="notice-link" href="https://wordpress.org/support/plugin/radio-station/reviews/#new-post" target="_blank">' . "\n";
 					echo esc_html( __( 'Rate on WordPress.Org', 'radio-station' ) ) . "\n";
 				echo '</a>' . "\n";
 			}
@@ -1887,9 +3265,9 @@ function radio_station_announcement_content( $dismissable = true ) {
 
 }
 
-// ------------------------------------
-// Dismiss Plugin Takeover Announcement
-// ------------------------------------
+// -----------------------------------
+// AJAX: Dismiss Takeover Announcement
+// -----------------------------------
 // 2.2.2: AJAX for takeover announcement notice dismissal
 add_action( 'wp_ajax_radio_station_announcement_dismiss', 'radio_station_announcement_dismiss' );
 function radio_station_announcement_dismiss() {
@@ -2065,8 +3443,8 @@ function radio_station_mailchimp_form() {
 
 }
 
-// ---------------------
-// AJAX Record Subcriber
+// ----------------------
+// AJAX: Record Subcriber
 // ---------------------
 // 2.3.0: added to record subscribers
 add_action( 'wp_ajax_radio_station_record_subscribe', 'radio_station_record_subscribe' );
@@ -2089,9 +3467,9 @@ function radio_station_record_subscribe() {
 	exit;
 }
 
-// ------------------
-// AJAX Clear Notices
-// ------------------
+// -------------------
+// AJAX: Clear Notices
+// -------------------
 // (for manual use in development testing)
 // 2.3.3: fix to function prefix
 add_action( 'wp_ajax_radio_station_clear_option', 'radio_station_clear_plugin_options' );

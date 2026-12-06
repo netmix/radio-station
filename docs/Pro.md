@@ -51,6 +51,7 @@ Please note that the following features are *not* available in Radio Station Plu
 
 [Visual Shift Editor](./Manage.md#pro-visual-shift-editor)
 
+[Content Overview Dashboard](./Manage.md#free-and-pro-versions)
 #### Options
 
 [Pro Options](./Options.md) (marked throughout options list)
@@ -85,7 +86,7 @@ Please note that the following features are *not* available in Radio Station Plu
 
 [Elementor Widgets](./Widgets.md#pro-elementor-widgets)
 
-[Beaver Builder Modules]('./Widgets.md#pro-beaver-builder-modules)
+[Beaver Builder Modules](./Widgets.md#pro-beaver-builder-modules)
 
 
 ### Pro Player Features
@@ -112,4 +113,4 @@ Please note that the following features are *not* available in Radio Station Plu
 
 [Elementor Widget](./Player.md#pro-elementor-widget)
 
-[Beaver Builder Module]('./Player.md#pro-beaver-builder-module)
+[Beaver Builder Module](./Player.md#pro-beaver-builder-module)
