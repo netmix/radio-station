@@ -5,7 +5,7 @@
 // =================================
 
 // -------------
-// Loader v1.3.8
+// Loader v1.3.9
 // -------------
 // Note: Changelog at end of file.
 
@@ -2047,9 +2047,10 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			}
 
 			// --- output notice box ---
+			// 1.3.9: fix for arrow line height style
 			echo '<div style="width: 98%;" id="admin-notices-box" class="postbox">' . "\n";
 			echo '<h3 class="admin-notices-title" style="cursor:pointer; margin:7px 14px; font-size:16px;" onclick="settings_toggle_notices();">' . "\n";
-			echo '<span id="admin-notices-arrow" style="font-size:24px;">&#9656;</span> &nbsp; ' . "\n";
+			echo '<span id="admin-notices-arrow" style="font-size:24px; line-height: 14px;">&#9656;</span> &nbsp; ' . "\n";
 			echo '<span id="admin-notices-title" style="vertical-align:top;">' . esc_html( __( 'Notices', 'radio-station' ) ) . '</span>  &nbsp; ' . "\n";
 			echo '<span id="admin-notices-count" style="vertical-align:top;"></span></h3>' . "\n";
 
@@ -2058,6 +2059,10 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 
 			// 1.3.6: move notice boxer scripts to setting_scripts
 			// $this->scripts[] = 'notice_boxer';
+			// 1.3.9: fix to add notice toggle script if not top level settings page
+			if ( sanitize_text_field( wp_unslash( $_REQUEST['page'] ) ) != $args['slug'] ) {
+				$this->settings_resources( false, false );
+			}
 
 		}
 
@@ -2109,8 +2114,9 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 
 			// --- plugin title ---
 			// 1.1.9: add filter for plugin pagetitle
+			// 1.3.9: add missing class for plugin page title
 			$title = apply_filters( $namespace . '_settings_page_title', $args['title'] );
-			echo '<td><h3 style="font-size:20px;">' . "\n";
+			echo '<td><h3 class="plugins-settings-page-title" style="font-size:20px;">' . "\n";
 			echo '<a href="' . esc_url( $args['home'] ) . '" target="_blank" style="text-decoration:none;">' . esc_html( $title ) . '</a>' . "\n";
 			echo '</h3></td>' . "\n";
 
@@ -2118,8 +2124,9 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 
 			// --- plugin version ---
 			// 1.1.9: add filter for plugin version
+			// 1.3.9: fix settings page version class typo
 			$version = apply_filters( $namespace . '_settings_page_version', 'v' . $args['version'] );
-			echo '<td><h3 class="plugin-setttings-page-version">' . esc_html( $version ) . '</h3></td></tr>' . "\n";
+			echo '<td><h3 class="plugin-settings-page-version">' . esc_html( $version ) . '</h3></td></tr>' . "\n";
 
 			// --- subtitle ---
 			// 1.1.9: added optional subtitle filter display
@@ -2137,8 +2144,10 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			// ---- plugin author ---
 			// 1.0.8: check if author URL is set
 			if ( isset( $args['author_url'] ) ) {
-				echo '<font style="font-size:16px;">' . esc_html( __( 'by', 'radio-station' ) ) . '</font> ';
-				echo '<a href="' . esc_url( $args['author_url'] ) . '" target="_blank" style="text-decoration:none;font-size:16px;" target="_blank"><b>' . esc_html( $args['author'] ) . '</b></a><br><br>' . "\n";
+				echo '<div class="plugin-settings-page-author">';
+					echo '<span style="font-size:16px;">' . esc_html( __( 'by', 'radio-station' ) ) . '</span> ';
+					echo '<a href="' . esc_url( $args['author_url'] ) . '" target="_blank" style="text-decoration:none;font-size:16px;" target="_blank"><b>' . esc_html( $args['author'] ) . '</b></a>';
+				echo '</div><br>' . "\n";
 			}
 
 			// --- readme / docs / support links ---
@@ -2167,7 +2176,11 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			$links = apply_filters( $args['namespace'] . '_plugin_admin_links', $links );
 			if ( count( $links ) > 0 ) {
 				// 1.2.5: use wp_kses_post on output
-				echo wp_kses_post( implode( ' | ', $links ) );
+				// 1.3.9: wrap with page links class div
+				// 1.3.9: add span wrap with class to separator
+				echo '<div class="plugin-settings-page-links">';
+					echo wp_kses_post( implode( ' <span class="link-separator">|</span> ', $links ) );
+				echo '</div>' . "\n";
 			}
 
 			// --- author icon ---
@@ -2506,10 +2519,10 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 				// (filtered so removable from any specific tab)
 				$buttons = '<tr height="25"><td> </td></tr>' . "\n";
 				$buttons .= '<tr><td align="center">' . "\n";
-				// 1.2.5: remove reset onclick attribute
-				$buttons .= '<input type="button" id="settingsresetbutton" class="button-secondary settings-button reset-button" value="' . esc_attr( __( 'Reset Settings', 'radio-station' ) ) . '">' . "\n";
-				$buttons .= '</td><td colspan="3"></td><td align="center">' . "\n";
-				$buttons .= '<input type="submit" class="button-primary settings-button" value="' . esc_attr( __( 'Save Settings', 'radio-station' ) ) . '">' . "\n";
+					// 1.2.5: remove reset onclick attribute
+					$buttons .= '<input type="button" id="settingsresetbutton" class="button-secondary settings-button reset-button" value="' . esc_attr( __( 'Reset Settings', 'radio-station' ) ) . '">' . "\n";
+				$buttons .= '</td><td></td><td align="center">' . "\n";
+					$buttons .= '<input type="submit" class="button-primary settings-button" value="' . esc_attr( __( 'Save Settings', 'radio-station' ) ) . '">' . "\n";
 				$buttons .= '</td></tr>' . "\n";
 				$buttons .= '<tr height="25"><td></td></tr>' . "\n";
 				$buttons = apply_filters( $namespace . '_admin_save_buttons', $buttons, $tab );
@@ -2685,6 +2698,7 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			$namespace = $this->namespace;
 			$postkey = $args['settings'];
 			$name = $postkey . '_' . $option['key'];
+			$option_anchor = str_replace( '_', '-', $option['key'] );
 			$type = $option['type'];
 			$setting = $this->get_setting( $option['key'], false );
 
@@ -2765,45 +2779,87 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			} else {
 
 				// TODO: add check if already Pro version ?
-				// (currently done by removing pro key/value pair in Pro code)
+				// (Pro key/value pair removed in Pro code)
 				if ( isset( $option['pro'] ) && $option['pro'] ) {
 
 					// --- Pro version setting (teaser) ---
 					// 1.2.0: improved handling of upgrade links
 					$row .= '<td class="settings-input setting-pro">';
+
 					$upgrade_link = false;
-					$upgrade_target = '';
 					if ( ( isset( $args['hasplans'] ) && $args['hasplans'] )
 						|| ( isset( $args['hasaddons'] ) && $args['hasaddons'] ) ) {
 						$upgrade_link = add_query_arg( 'page', $args['slug'] . '-pricing', admin_url( 'admin.php' ) );
 					}
 					if ( isset( $args['upgrade_link'] ) ) {
 						$upgrade_link = $args['upgrade_link'];
-						$upgrade_target = !strstr( $upgrade_link, '/wp-admin/' ) ? ' target="_blank"' : '';
 					}
-					// 1.2.1: fix to check pro_link not upgrade_link
-					if ( isset( $args['pro_link'] ) ) {
-						$pro_link = $args['pro_link'];
-						$pro_target = !strstr( $pro_link, '/wp-admin/' ) ? ' target="_blank"' : '';
-					}
-					if ( $upgrade_link || isset( $pro_link ) ) {
+					if ( $upgrade_link ) {
+
 						// 1.2.2: change text from Available in Pro
-						$row .= __( 'Premium Feature.', 'radio-station' ) . '<br>';
-						if ( $upgrade_link ) {
-							$row .= '<a href="' . esc_url( $upgrade_link ) . '"' . $upgrade_target . '>' . esc_html( __( 'Upgrade Now', 'radio-station' ) ) . '</a>';
+						if ( $option['pro'] === true ) {
+							$row .= __( 'Premium Feature.', 'radio-station' ) . ' ';
+							$upgrade_label = __( 'Upgrade Now', 'radio-station' );
+						} elseif ( is_string( $option['pro'] ) ) {
+							// 1.3.9: maybe link directly to addons page
+							$row .= __( 'Addon Feature', 'radio-station' ) . ' ';
+							if ( isset( $option['addon_link'] ) ) {
+								$upgrade_link = $option['addon_link'];
+							} else {
+								$upgrade_link = add_query_arg( 'page', $args['slug'] . '-addons', admin_url( 'admin.php' ) );
+								$upgrade_link = add_query_arg( 'addon', $option['pro'], $upgrade_link );
+							}
+							$upgrade_label = __( 'View Addon', 'radio-station' );
 						}
-						if ( $upgrade_link && isset( $pro_link ) ) {
-							$row .= ' | ';
-						}
-						if ( isset( $pro_link ) ) {
+						$upgrade_target = !strstr( $upgrade_link, '/wp-admin/' ) ? ' target="_blank"' : '';
+
+						$row .= '<a href="' . esc_url( $upgrade_link ) . '"' . $upgrade_target . '>' . esc_html( $upgrade_label ) . '</a>';
+
+						// 1.2.1: fix to check pro_link not upgrade_link
+						// 1.3.9: change to use possible option details link
+						if ( isset( $args['pro_link'] ) || isset( $option['details'] ) ) {
+							
+							if ( isset( $args['pro_link'] ) ) {
+								$details_link = $args['pro_link'] . '#' . esc_attr( $option_anchor );
+							}
+							if ( isset( $option['details'] ) ) {
+								$details_link = $option['details'];
+							}
+							$details_target = !strstr( $details_link, '/wp-admin/' ) ? ' target="_blank"' : '';
+
 							// 1.2.2: change text from Pro details
 							// 1.3.0: add hash link anchor for Pro feature options
-							$option_anchor = str_replace( '_', '-', $option['key'] );
-							$row .= '<a href="' . esc_url( $pro_link ) . '#' . esc_attr( $option_anchor ) . '"' . $pro_target . '>' . esc_html( __( 'Details', 'radio-station' ) ) . '</a>' . "\n";
+							// 1.3.9: use hashed link or explicit option details link
+							if ( '' != $details_link ) {
+								if ( $upgrade_link ) {
+									$row .= ' | ';
+								}
+								$row .= '<a href="' . esc_url( $details_link ) . '"' . $details_target . '>' . esc_html( __( 'Details', 'radio-station' ) ) . '</a>' . "\n";
+							}
+
+						} // else {
+							// $row .= esc_html( __( 'Coming soon in Pro version!', 'radio-station' ) );
+						// }
+						
+						if ( isset( $args['docs_link'] ) && isset( $option['docs'] ) ) {
+							if ( $upgrade_link ) {
+								$row .= ' | ';
+							}
+							
+							if ( strstr( $args['docs_link'], 'admin-ajax.php' ) ) {
+								$docs_link = add_query_arg( 'docs', $option['docs'], $args['docs_link'] );
+								$docs_target = ' class="docs-link thickbox"';
+							} elseif ( strstr( $args['docs_link'], '/wp-admin/' ) ) {
+								$docs_link = $args['docs_link'] . '#' . $option_anchor;
+								$docs_target = ' class="docs-link"';
+							} else {
+								$docs_link = $option['docs'] . '#' . $options_anchor;
+								$docs_target = ' class="docs-link" target="_blank"';							
+							}
+							$row .= '<a href="' . esc_url( $docs_link ) . '"' . $docs_target . '>' . esc_html( __( 'Docs', 'radio-station' ) ) . '</a>' . "\n";
 						}
-					} else {
-						$row .= esc_html( __( 'Coming soon in Pro version!', 'radio-station' ) );
 					}
+
 					$row .= '</td>' . "\n";
 
 				} else {
@@ -3198,7 +3254,27 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 				if ( isset( $option['helper'] ) ) {
 					if ( 'preview' != $type ) {
 						$row .= '<td width="25"></td>' . "\n";
-						$row .= '<td class="settings-helper">' . esc_html( $option['helper'] ) . '</td>' . "\n";
+						$row .= '<td class="settings-helper">';
+							$row .= esc_html( $option['helper'] );
+
+							// 1.3.9: add docs icon link 
+							if ( isset( $args['docs_link'] ) && isset( $option['docs'] ) ) {				
+								if ( strstr( $args['docs_link'], 'admin-ajax.php' ) ) {
+									$docs_link = add_query_arg( 'docs', $option['docs'], $args['docs_link'] );
+									$docs_target = ' class="docs-link thickbox"';
+								} elseif ( strstr( $args['docs_link'], '/wp-admin/' ) ) {
+									$docs_link = $args['docs_link'] . '#' . $option_anchor;
+									$docs_target = ' class="docs-link"';
+								} else {
+									$docs_link = $option['docs'] . '#' . $option_anchor;
+									$docs_target = ' class="docs-link" target="_blank"';
+								}
+								$row .= ' <a href="' . esc_url( $docs_link ) . '"' . $docs_target . ' title="' . esc_attr( __( 'View Docs', 'radio-station' ) ) . '">';
+									$row .= '<span class="dashicons dashicons-info"></span>';
+								$row .= '</a>' . "\n";
+							}
+
+						$row .= '</td>' . "\n";
 					} else {
 						$row .= '</tr><tr><td></td><td colspan="3" class="settings-helper">' . esc_html( $option['helper'] ) . '</td></tr>' . "\n";
 					}
@@ -3618,6 +3694,8 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			$styles[] = '.settings-label span {font-weight: normal; font-size:10px;}';
 			$styles[] = '.settings-helper {vertical-align:top; font-style:italic; min-width:200px; max-width:300px;}';
 			$styles[] = '.settings-spacer {height: 7px;}';
+			// 1.3.9: docs link icon no underline
+			$styles[] = '.docs-link, .docs-link:hover {text-decoration: none;}';
 
 			// --- setting input styles ---
 			$styles[] = '.settings-input {vertical-align:top; min-width:100px; max-width:300px;}';
@@ -3939,6 +4017,9 @@ if ( !function_exists( 'radio_station_load_prefixed_functions' ) ) {
 // =========
 // CHANGELOG
 // =========
+
+// == 1.3.9 ==
+// - fix to add notice toggle script if not top level settings page
 
 // == 1.3.8 ==
 // - fix: explicitly set class options variable on construct

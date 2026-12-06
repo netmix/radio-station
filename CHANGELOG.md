@@ -15,9 +15,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 * Fixed: Schedule Engine override ID key bug
 * Fixed: Sanitization bug on add new show shift array (AJAX)
 * Fixed: MediaElement shortcode embed single play targeting
+* Fixed: Move player volume thumb z-index to range input
+* Fixed: Admin submenu open for edit post/tag pages
+* Fixed: 24 hour shift coverage on content dashboard
+* Added: Player screen wake lock events
 * Added: Override Specials content data for single/multiple
 * Added: Admin plugin Settings page styles
 * Added: Station Genre field (for single genre stations)
+* Added: Notice boxer to all Radio Station plugin pages
+
+= 2.7.2 =
+* Fixed: capability get setting conflict (Event Calendar)
 
 = 2.7.1 =
 * Fixed: Print Late Footer Stylesheets Priority
