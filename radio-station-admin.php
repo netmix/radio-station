@@ -362,21 +362,21 @@ function radio_station_plugin_page_meta_menu() {
 		echo '" onclick="radio_subpage(\'dashboard\');">' . esc_html( __( 'Dashboard', 'radio-station' ) ) . '</li>' . "\n";
 
 		// --- content overview ---
-		echo '<li id="meta-menu-item-content" class="meta-menu-item"';
+		echo '<li id="meta-menu-item-content" class="meta-menu-item';
 		if ( 'content' == $subpage ) {
 			echo ' active';
 		}
 		echo '" onclick="radio_subpage(\'content\');">' . esc_html( __( 'Content Overview', 'radio-station' ) ) . '</li>' . "\n";
 
 		// --- schedule editor ---
-		echo '<li id="meta-menu-item-schedule" class="meta-menu-item"';
+		echo '<li id="meta-menu-item-schedule" class="meta-menu-item';
 		if ( 'schedule' == $subpage ) {
 			echo ' active';
 		}
 		echo '" onclick="radio_subpage(\'schedule\');">' . esc_html( __( 'Schedule Editor', 'radio-station' ) ) . '</li>' . "\n";
 
 		// --- plugin settings ---
-		echo '<li id="meta-menu-item-settings" class="meta-menu-item"';
+		echo '<li id="meta-menu-item-settings" class="meta-menu-item';
 		if ( 'settings' == $subpage ) {
 			echo ' active';
 		}		
@@ -1587,10 +1587,10 @@ function radio_station_add_admin_menus() {
 			foreach ( $items as $j => $item ) {
 				switch ( $item[2] ) {
 					// 2.8.4: change content overview and settings links to subpages
-					case 'radio-content':
-						$submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=content';
-					case 'radio-station-settings':
-						$submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=settings';
+					// case 'radio-content':
+						// $submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=content';
+					// case 'radio-station-settings':
+						// $submenu[$i][$j][2] = 'admin.php?page=radio-station&subpage=settings';
 					case 'add-show':
 						// 2.3.0: removed capability check as menu cap is already publish_shows
 						$submenu[$i][$j][2] = 'post-new.php?post_type=' . RADIO_STATION_SHOW_SLUG;
@@ -1737,15 +1737,28 @@ add_action( 'admin_init', 'radio_station_settings_page_redirect' );
 function radio_station_settings_page_redirect() {
 
 	// --- bug out if not plugin settings page ---
-	if ( !isset( $_REQUEST['page'] ) || ( RADIO_STATION_SLUG != sanitize_text_field( $_REQUEST['page'] ) ) ) {
+	if ( !isset( $_REQUEST['page'] ) ) {
 		return;
 	}
 
-	// --- check if link is for options-general.php ---
-	if ( strstr( filter_var( $_SERVER['REQUEST_URI'], FILTER_SANITIZE_URL ), '/options-general.php' ) ) {
+	$page = sanitize_text_field( $_REQUEST['page'] );
 
-		// --- redirect to plugin settings page (admin.php) ---
+	if ( ( 'radio-station-content' == $page ) || ( 'radio-content' == $page ) ) {
 		$url = add_query_arg( 'page', RADIO_STATION_SLUG, admin_url( 'admin.php' ) );
+		$url = add_query_arg( 'subpage', 'content', $url );
+	} elseif ( ( 'radio-station-settings' == $page ) || ( 'radio-settings' == $page ) ) {
+		$url = add_query_arg( 'page', RADIO_STATION_SLUG, admin_url( 'admin.php' ) );
+		$url = add_query_arg( 'subpage', 'settings', $url );
+	}
+
+	if ( RADIO_STATION_SLUG == $page ) {
+		// --- check if link is for options-general.php ---
+		if ( strstr( filter_var( $_SERVER['REQUEST_URI'], FILTER_SANITIZE_URL ), '/options-general.php' ) ) {
+			$url = add_query_arg( 'page', RADIO_STATION_SLUG, admin_url( 'admin.php' ) );
+		}
+	}
+
+	if ( isset( $url ) ) {
 		// TODO: maybe use wp_safe_redirect here ?
 		wp_redirect( $url );
 		exit;

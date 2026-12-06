@@ -1867,7 +1867,7 @@ function radio_station_feed_styles() {
 	.radio-feed-cat {list-style: disc; padding-left: 20px; text-align: left;}
 	.radio-feed-link {color: #bf003d; font-size: 12px;}
 	.radio-feed-link {text-decoration: none;}
-	.radio-feed-link:hover {text-decoration: underline !important;}
+	.radio-feed-link:hover {color: #bf003d; text-decoration: underline !important;}
 	.radio-feed-more-link {width: 100%; text-align: right; max-width: 450px;}
 	' . "\n";
 	
