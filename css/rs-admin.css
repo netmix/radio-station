@@ -267,6 +267,16 @@
 	cursor: pointer;
 }
 
+.toplevel_page_radio-station #pagewrap #wrapbox input[type=checkbox]:checked {
+    background: var(--rs-brand);
+    border-color: var(--rs-brand);
+}
+
+.toplevel_page_radio-station #pagewrap #wrapbox input[type=checkbox]:focus, 
+.toplevel_page_radio-station #pagewrap #wrapbox input[type=radio]:focus {
+	box-shadow: 0 0 0 2px #fff,0 0 0 4px var(--rs-brand);
+}
+
 .toplevel_page_radio-station #pagewrap #wrapbox input[type="radio"] {
 	accent-color: var(--rs-brand);
 	cursor: pointer;

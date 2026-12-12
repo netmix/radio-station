@@ -59,17 +59,20 @@ function radio_station_add_dashboard_widget() {
 // Dashboard Widget
 // ----------------
 function radio_station_dashboard_widget() {
-	radio_station_quicklinks_panel();
-	radio_station_statistics_panel();
-	radio_station_settings_panel();
+	radio_station_quicklinks_panel( 'wp-dashboard' );
+	radio_station_statistics_panel( 'wp-dashboard' );
+	radio_station_settings_panel( 'wp-dashboard' );
 }
 
 // ----------------
 // Quicklinks Panel
 // ----------------
-function radio_station_quicklinks_panel() {
+function radio_station_quicklinks_panel( $context = false ) {
 	
 	$pro = ( defined( 'RADIO_STATION_PRO_FILE' ) );
+	if ( isset( $_GET['pro_active'] ) && ( '0' == sanitize_text_field( $_GET['pro_active'] ) ) ) {
+		$pro = false;
+	}
 	$upgrade_url = radio_station_get_upgrade_url();
 	$pro_title = __( 'Available in Pro version.', 'radio-station' );
 	
@@ -99,15 +102,17 @@ function radio_station_quicklinks_panel() {
 		echo '</li>' . "\n";
 
 		// --- settings page ---
-		$settings_url = add_query_arg( 'page', 'radio-station', admin_url( 'admin.php' ) );
-		echo '<li class="progress-list-item">' . "\n";
-			echo '<span class="progress-icon progress-settings dashicons dashicons-admin-settings"></span>' . "\n";
-			echo '<a href="' . esc_url( $settings_url ) . '"';
-			if ( RADIO_STATION_SLUG == sanitize_text_field( $_REQUEST['page'] ) ) {
-				echo ' onclick="radio_subpage(\'settings\'); return false;"';
-			}
-			echo '>' . esc_html( __( 'Settings', 'radio-station' ) ) . '</a>' . "\n";
-		echo '</li>' . "\n";
+		if ( 'wp-dashboard' == $context ) {
+			$settings_url = add_query_arg( 'page', 'radio-station', admin_url( 'admin.php' ) );
+			echo '<li class="progress-list-item">' . "\n";
+				echo '<span class="progress-icon progress-settings dashicons dashicons-admin-settings"></span>' . "\n";
+				echo '<a href="' . esc_url( $settings_url ) . '"';
+				if ( RADIO_STATION_SLUG == sanitize_text_field( $_REQUEST['page'] ) ) {
+					echo ' onclick="radio_subpage(\'settings\'); return false;"';
+				}
+				echo '>' . esc_html( __( 'Settings', 'radio-station' ) ) . '</a>' . "\n";
+			echo '</li>' . "\n";
+		}
 		
 		// --- quickstart ---
 		$quickstart_url = add_query_arg( 'page', 'radio-station-docs', admin_url( 'admin.php' ) );
@@ -290,12 +295,15 @@ function radio_station_quicklinks_panel() {
 // -------------------------
 // Statistics Progress Panel
 // -------------------------
-function radio_station_statistics_panel() {
+function radio_station_statistics_panel( $context = false ) {
 
 	global $wpdb;
 
 	$pro = ( defined( 'RADIO_STATION_PRO_FILE' ) );
-
+	if ( isset( $_GET['pro_active'] ) && ( '0' == sanitize_text_field( $_GET['pro_active'] ) ) ) {
+		$pro = false;
+	}
+	
 	// --- schedule progress ---
 	$schedule_items = $schedule_notdone = $schedule_progress = 0;
 
@@ -939,7 +947,7 @@ function radio_station_statistics_panel() {
 // -----------------------
 // Settings Progress Panel
 // -----------------------
-function radio_station_settings_panel() {
+function radio_station_settings_panel( $context = false ) {
 	
 	global $current_screen;
 
@@ -1492,7 +1500,8 @@ function radio_station_onboarding_styles() {
 	.plugin-settings-page-version {float: right; margin: 5px 0;}
 	.plugins-settings-page-subtitle {float: right; font-size: 12px; margin-bottom: 5px;}
 	.plugin-settings-page-author a, .plugin-settings-page-author a:hover {color: var(--rs-brand);}
-	.plugin-settings-page-links a, .plugin-settings-page-links a:hover {color: var(--rs-brand); font-size: 14px; padding: 0 7px;}" . "\n";
+	.plugin-settings-page-links a, .plugin-settings-page-links a:hover {color: var(--rs-brand); font-size: 14px; padding: 0 7px;}
+	" . "\n";
 
 	// --- columns ---
 	$css .= ".rs-column-left {max-width: 750px;}
@@ -1513,63 +1522,6 @@ function radio_station_onboarding_styles() {
 	" . "\n";
 
 	return $css;
-}
-
-// -------------------------
-// AJAX: Send Review Request
-// -------------------------
-// 2.7.3: added for sending station review requests
-add_action( 'wp_ajax_radio_send_review_request', 'radio_station_send_review_request' );
-function radio_station_send_review_request() {
-
-	if ( !current_user_can( 'manage_options' ) ) {
-
-		$success = false;
-		$message = __( 'You do not have permission to do that.', 'radio-station' );
-
-	} else {
-
-		// --- set review request URL ---
-		$url = site_url();
-		$request_url = add_query_arg( 'ping', 'listing', RADIO_STATION_NETMIX_DIR );
-		$request_url = add_query_arg( 'station-url', rawurlencode( $url ), $request_url );
-
-		// --- send station review request URL ---
-		$response = wp_remote_get( $request_url );
-		if ( is_wp_error( $response ) || !isset( $response['body'] ) ) {
-			$success = false;
-			$messaage = __( 'Station review request failed. Please try again.', 'radio-station' );
-		} else {
-			$data = json_decode( $response['body'], true );
-			$success = $data['success'];
-			$status = $data['status'];
-			$message = $data['message'];
-			$featured = $data['featured'];
-		}
-	}
-
-	// --- update latest response and checked time ---
-	if ( $success ) {
-		$listing_status = array( 'status' => $status, 'featured' => $featured, 'time' => time() );
-		update_option( 'rs_listing_status', $listing_status );
-	}
-
-	// --- callback with response result ---
-	echo "<script>";
-	if ( $success ) {
-		if ( '' == $status ) {
-			$status_text = __( 'Pending', 'radio-station' );
-		} elseif ( '1' == $status ) {
-			$status_text = __( 'Active', 'radio-station' );
-		} elseif ( '0' == $status ) {
-			$status_text = __( 'Inactive', 'radio-station' );
-		}
-		echo "parent.document.getElementById('netmix-listing-label').style.display = '';";
-		echo "parent.document.getElementById('netmix-listing-status').innerHTML = '<b>" . esc_js( $status_text ) . "</b>';";
-	}
-	echo "alert('" . esc_js( $message ) . "');</script>" . "\n";
-
-	exit;
 }
 
 
