@@ -2216,7 +2216,8 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 					$rate_url = 'https://wordpress.org/support/theme/' . $args['wporgslug'] . '/reviews/#new-post';
 				} else {
 					// 1.2.2: update rating URL to match new repo scheme
-					$rate_url = 'https://wordpress.org/support/plugins/' . $args['wporgslug'] . '/reviews/#new-post';
+					// 1.3.9: fix link plural plugins to plugin
+					$rate_url = 'https://wordpress.org/support/plugin/' . $args['wporgslug'] . '/reviews/#new-post';
 				}
 				if ( isset( $args['ratetext'] ) ) {
 					$rate_text = $args['ratetext'];
@@ -2993,12 +2994,13 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 						// --- toggle ---
 						// 1.0.9: add toggle input (styled checkbox)
 						// 1.1.7: set default option value if not set
+						// 1.3.9: remove duplicate setting-toggle class from input
 						if ( !isset( $option['value'] ) ) {
 							$option['value'] = '1';
 						}
 						$checked = ( $setting == $option['value'] ) ? ' checked="checked"' : '';
 						$row .= '<label for="' . esc_attr( $name ) . '" class="setting setting-toggle">';
-						$row .= '<input type="checkbox" name="' . esc_attr( $name ) . '" data-key="' . esc_attr( $option['key'] ) . '" class="setting-toggle" value="' . esc_attr( $option['value'] ) . '"' . $checked . $preview_data . '>' . "\n";
+						$row .= '<input type="checkbox" name="' . esc_attr( $name ) . '" data-key="' . esc_attr( $option['key'] ) . '" value="' . esc_attr( $option['value'] ) . '"' . $checked . $preview_data . '>' . "\n";
 						$row .= '<span class="setting-slider round"></span>' . "\n";
 						$row .= '</label>' . "\n";
 						if ( isset( $option['suffix'] ) ) {
@@ -3710,10 +3712,10 @@ if ( !class_exists( 'radio_station_loader' ) ) {
 			
 			// --- toggle input styles ---
 			// Ref: https://www.w3schools.com/howto/howto_css_switch.asp
+			// 1.3.9: fix to add input position relative and z-index
 			$styles[] = '.setting-toggle {position:relative; display:inline-block; width:30px; height:17px;}
-			.setting-toggle input {opacity:0; width:0; height:0;}
-			.setting-slider {position:absolute; cursor:pointer;
-			  top:0; left:0; right:0; bottom:0; background-color:#ccc;
+			.setting-toggle input {position: relative; opacity:0; width:0; height:0; z-index: 1;}
+			.setting-slider {position:absolute; cursor:pointer; top:0; left:0; right:0; bottom:0; background-color:#ccc;
 			  -webkit-transition:.4s; transition:.4s;
 			}
 			.setting-slider:before {position:absolute; content:""; height:13px; width:13px;
