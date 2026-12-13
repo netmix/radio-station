@@ -47,6 +47,9 @@ function radio_station_plugin_options( $admin = false ) {
 	$player_preview_html = $admin ? '<div class="play-pause-button preview-image"></div><div class="volume-controls"><div class="preview-button volume-button mute-button"></div><div class="volume-button minus-button"></div><div class="volume-slider-wrapper"><div class="volume-slider-bg"></div><input type="range" class="volume-slider" max="100" min="0" value="%%player_volume%%"><div class="volume-thumb"></div></div><div class="volume-button plus-button"></div><div class="preview-button volume-button max-button"></div></div></div>' : '';
 
 	// 2.5.18: set player preview CSS
+	// 2.7.3: move thumb z-index to range input
+	// 2.7.3: fix to remove button value suffix on volume images
+	// 2.7.3: fix for rounded/circular volume button bordar radius
 	$player_preview_css = $admin ? '/* Play/Pause Button */
 	%%target%% .play-pause-button {display: inline-block; vertical-align: middle; width: 64px; height: 64px; background-size: 100% 100%; cursor: pointer;}
 	%%target%%.light .play-pause-button, %%target%%.dark .play-pause-button {background-image: url("' . esc_url( plugins_url( '/player/images/%%player_theme%%-play-%%player_buttons%%.png', RADIO_STATION_FILE ) ) . '");}
@@ -55,9 +58,11 @@ function radio_station_plugin_options( $admin = false ) {
 	%%target%% .play-pause-button.active {background-image: url("' . esc_url( plugins_url( '/images/%%player_theme%%-pause-%%player_buttons%%.png', $pro_file ) ) . '");}
 	/* Volume Controls */
 	%%target%% .volume-controls {display: inline-block; vertical-align: middle; margin-left: 40px;}
-	%%target%% .volume-button {width: 18px; height: 18px; padding: 0; margin: 0; background-size: 36px; background-repeat: no-repeat; background-image: url("' . esc_url( plugins_url( '/images/volume-controls-%%player_theme%%-%%player_buttons%%.png', $pro_file ) ) . '");}
+	%%target%% .volume-button {width: 18px; height: 18px; padding: 0; margin: 0; background-size: 36px; background-repeat: no-repeat; background-image: url("' . esc_url( plugins_url( '/images/volume-controls-%%player_theme%%.png', $pro_file ) ) . '");}
+	%%target%%.circular .volume-button {border-radius: 50%;}
+	%%target%%.rounded .volume-button {border-radius: 20%;}
 	%%target%%.semisolid .volume-button {background-image: url("' . esc_url( plugins_url( '/images/volume-controls-%%player_theme%%-solid.png', $pro_file ) ) . '");}
-	%%target%%.light .volume-button, %%target%%.dark .preview-button {background-image: url("' . esc_url( plugins_url( '/player/images/volume-controls-%%player_theme%%-%%player_buttons%%.png', RADIO_STATION_FILE ) ) . '");}
+	%%target%%.light .volume-button, %%target%%.dark .preview-button {background-image: url("' . esc_url( plugins_url( '/player/images/volume-controls-%%player_theme%%.png', RADIO_STATION_FILE ) ) . '");}
 	%%target%%.light.semisolid .volume-button, %%target%%.dark.semisolid .preview-button {background-image: url("' . esc_url( plugins_url( '/player/images/volume-controls-%%player_theme%%-solid.png', RADIO_STATION_FILE ) ) . '");}
 	%%target%% .volume-button:hover {opacity: 0.99; scale: 1.1;}
 	%%target%% .mute-button {display: none;} %%target%%.mute .mute-button {display: inline-block; vertical-align: middle; background-position: 0 0;}
@@ -76,13 +81,13 @@ function radio_station_plugin_options( $admin = false ) {
 	%%target%% .volume-slider {width: 100%;}
 	%%target%% .volume-thumb {display: none; width: 18px;}
 	/* Range Input */
-	%%target%% input[type=range] {height: 100%; margin: 0; background-color: transparent; vertical-align: middle; -webkit-appearance: none; border: none;}
+	%%target%% input[type=range] {height: 100%; margin: 0; background-color: transparent; vertical-align: middle; -webkit-appearance: none; border: none; z-index: 2; position: relative;}
 	%%target%% input[type=range]:focus {outline: none; box-shadow: none;}
 	%%target%% input[type=range]::-moz-focus-inner, %%target%% .volume-controls input[type=range]::-moz-focus-outer {outline: none; box-shadow: none;}
 	/* Range Thumb */
-	%%target%% input[type=range]::-webkit-slider-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2; -webkit-appearance: none; background: %%player_thumb_color%%;}
-	%%target%% input[type=range]::-moz-range-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2; background: %%player_thumb_color%%;}
-	%%target%% input[type=range]::-ms-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; z-index: 2; margin-top: 0px; background: %%player_thumb_color%%;}
+	%%target%% input[type=range]::-webkit-slider-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; -webkit-appearance: none; background: %%player_thumb_color%%;}
+	%%target%% input[type=range]::-moz-range-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; background: %%player_thumb_color%%;}
+	%%target%% input[type=range]::-ms-thumb {width: 18px; height: 18px; cursor: pointer; border: 1px solid rgba(128, 128, 128, 0.5); border-radius: 9px; margin-top: 0px; background: %%player_thumb_color%%;}
 	%%target%%.rounded input[type=range]::-webkit-slider-thumb {border-radius: 5px !important;}
 	%%target%%.square input[type=range]::-webkit-slider-thumb {border-radius: 0px !important;}
 	%%target%% input[type=range]::-ms-tooltip {display: none;}
@@ -93,7 +98,8 @@ function radio_station_plugin_options( $admin = false ) {
 	%%target%% input[type=range]::-ms-track {height: 9px; color: transparent; background: transparent; border-color: transparent;}
 	/* @supports (-ms-ime-align:auto) { %%target%% input[type=range] {margin: 0;} */
 	' : '';
-		
+
+	// 2.7.3: add (initially empty) details for Pro feature links
 	$options = array(
 
 		// === Stream ===
@@ -159,31 +165,36 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'general',
 			'section' => 'stream',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- StreamGuys Rewind ---
 		// 2.5.18: added option for SG rewind support
+		// 2.7.3: fix to mismatched section (broadcast)
 		'stream_sg_rewind' => array(
 			'label'   => $admin ? __( 'SG Rewind', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => '',
 			'helper'  => $admin ? __( 'Enable stream support for StreamGuys Rewind service.', 'radio-station' ) : '',
 			'tab'     => 'general',
-			'section' => 'broadcast',
+			'section' => 'stream',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- StreamGuys Endpoint ---
 		// 2.5.18: added option for SG rewind support
+		// 2.7.3: fix to mismatched section (broadcast)
 		'stream_sg_endpoint' => array(
 			'label'   => $admin ? __( 'Rewind Endpoint', 'radio-station' ) : '',
 			'type'    => 'text',
 			'default' => '',
 			'helper'  => $admin ? __( 'Endpoint URL for StreamGuys Rewind service.', 'radio-station' ) : '',
 			'tab'     => 'general',
-			'section' => 'broadcast',
-			'pro'     => true,	
+			'section' => 'stream',
+			'pro'     => true,
+			'details' => '',
 		),
 
 	
@@ -225,34 +236,6 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'broadcast',
 		),
 
-		// --- Station Frequency ---
-		// 2.5.18: added station frequency option
-		'station_frequency' => array(
-			'type'    => 'text',
-			'label'   => $admin ? __( 'Station Frequency', 'radio-station' ) : '',
-			'default' => '',
-			'helper'  => $admin ? __( 'Your station frequency as a number.', 'radio-station' ) : '',
-			'tab'     => 'general',
-			'section' => 'broadcast',
-		),
-		
-		// --- Station Band ---
-		// 2.5.18: added station band option
-		'station_band' => array(
-			'type'    => 'select',
-			'label'   => $admin ? __( 'Frequency Band', 'radio-station' ) : '',
-			'options' => array(
-				''    => $admin ? __( 'n/a', 'radio-station' ) : '',
-				'fm'  => $admin ? __( 'FM', 'radio-station' ) : '',
-				'am'  => $admin ? __( 'AM', 'radio-station' ) : '',
-				'dab' => $admin ? __( 'DAB', 'radio-station' ) : '',
-			),
-			'default' => '',
-			'helper'  => $admin ? __( 'Your station frequency band identifier.', 'radio-station' ) : '',
-			'tab'     => 'general',
-			'section' => 'broadcast',
-		),
-
 		// --- Service Identifier ---
 		// TODO: service identifier for RadioDNS
 		/* 'service_identifier' => array(
@@ -267,7 +250,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Ping Netmix Directory ---
 		// note: disabled by default for WordPress.org repository compliance
 		'ping_netmix_directory' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Ping Netmix Directory', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'yes',
@@ -277,6 +260,17 @@ function radio_station_plugin_options( $admin = false ) {
 		),
 			
 		// === Station ===
+
+		// --- Station Image ---
+		// 2.3.3.8: added station logo image field
+		'station_image' => array(
+			'type'    => 'image',
+			'label'   => $admin ? __( 'Station Logo Image', 'radio-station' ) : '',
+			'default' => '',
+			'helper'  => $admin ? __( 'Add a logo image for your Radio Station. Please ensure image is square before uploading. Recommended size 256 x 256', 'radio-station' ) : '',
+			'tab'     => 'general',
+			'section' => 'station',
+		),
 
 		// --- Station Title ---
 		// 2.3.3.8: added station title field
@@ -300,6 +294,17 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'station',
 		),
 
+		// --- Station Genre ---
+		// 2.7.2: added station genre field
+		'station_genre' => array(
+			'type'    => 'text',
+			'label'   => $admin ? __( 'Station Genre', 'radio-station' ) : '',
+			'default' => '',
+			'helper'  => $admin ? __( 'ONLY for dedicated single genre stations where you are not adding genres to Shows. eg. News, Jazz, Classical', 'radio-station' ) : '',
+			'tab'     => 'general',
+			'section' => 'station',
+		),
+
 		// --- Station Callsign ---
 		// 2.5.18: added station callsign field
 		'station_callsign' => array(
@@ -311,17 +316,34 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'station',
 		),
 
-		// --- Station Image ---
-		// 2.3.3.8: added station logo image field
-		'station_image' => array(
-			'type'    => 'image',
-			'label'   => $admin ? __( 'Station Logo Image', 'radio-station' ) : '',
+		// --- Station Frequency ---
+		// 2.5.18: added station frequency option
+		'station_frequency' => array(
+			'type'    => 'text',
+			'label'   => $admin ? __( 'Station Frequency', 'radio-station' ) : '',
 			'default' => '',
-			'helper'  => $admin ? __( 'Add a logo image for your Radio Station. Please ensure image is square before uploading. Recommended size 256 x 256', 'radio-station' ) : '',
+			'helper'  => $admin ? __( 'Your station frequency as a number.', 'radio-station' ) : '',
 			'tab'     => 'general',
 			'section' => 'station',
 		),
-
+		
+		// --- Station Band ---
+		// 2.5.18: added station band option
+		'station_band' => array(
+			'type'    => 'select',
+			'label'   => $admin ? __( 'Frequency Band', 'radio-station' ) : '',
+			'options' => array(
+				''    => $admin ? __( 'n/a', 'radio-station' ) : '',
+				'fm'  => $admin ? __( 'FM', 'radio-station' ) : '',
+				'am'  => $admin ? __( 'AM', 'radio-station' ) : '',
+				'dab' => $admin ? __( 'DAB', 'radio-station' ) : '',
+			),
+			'default' => '',
+			'helper'  => $admin ? __( 'Your station frequency band identifier.', 'radio-station' ) : '',
+			'tab'     => 'general',
+			'section' => 'station',
+		),
+		
 		// --- Station Location ---
 		// 2.5.18: added station location option
 		'station_location' => array(
@@ -374,7 +396,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- REST Data Routes ---
 		'enable_data_routes' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Enable Data Routes', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -385,7 +407,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Data Feed Links ---
 		'enable_data_feeds' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Enable Data Feeds', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -396,7 +418,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Show Shift Feeds ---
 		/* 'show_shift_feeds' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Show Shift Feeds', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -404,6 +426,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'general',
 			'section' => 'feeds',
 			'pro'     => true,
+			'details' => '',
 		), */
 
 		// === Performance ===
@@ -412,7 +435,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Shift Conflict Checker ---
 		// 2.5.6: added setting for conflict checker
 		'conflict_checker' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Shift Conflict Checker', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -424,7 +447,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Disable Transients ---
 		// 2.4.0.6: change label from Clear Transients
 		'clear_transients' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Disable Transients', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'yes',
@@ -435,7 +458,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Transient Caching ---
 		'transient_caching' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Show Transients', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -443,6 +466,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'general',
 			'section' => 'performance',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Basic Stream Player ===
@@ -471,7 +495,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- [Player] Player Title ---
 		// TODO: option to display callsign instead ?
 		'player_title' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Display Station Title', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -482,7 +506,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- [Player] Player Image ---
 		'player_image' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Display Station Image', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -638,6 +662,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'colors',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Control Icons Highlight Color ---
@@ -649,6 +674,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'colors',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Volume Knob Color ---
@@ -665,6 +691,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'colors',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Volume Track Color ---
@@ -679,6 +706,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'colors',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Advanced Stream Player ===
@@ -699,21 +727,20 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- [Player] Single Player ---
 		'player_single' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Single Player at Once', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
 			'helper'  => $admin ? __( 'Stop any existing Player instances on the page or in other windows or tabs when a Player is started.', 'radio-station' ) : '',
 			'tab'     => 'player',
 			'section' => 'advanced',
-			'pro'     => false,
 		),
 
 		// --- [Pro/Player] Player Autoresume ---
 		// 2.5.15: change autoresume default to off so activated manually
 		// 2.5.16: updated helper text
 		'player_autoresume' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Autoresume Playback', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'on',
@@ -721,19 +748,22 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'advanced',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Popup Player Button ---
 		// 2.5.0: enabled popup player button
 		'player_popup' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Popup Player Button', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'yes',
 			'helper'  => $admin ? __( 'Add button to open Popup Player in separate window.', 'radio-station' ) : '',
 			'tab'     => 'player',
 			'section' => 'advanced',
+			'docs'    => 'player/pro-popup-player',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Sitewide Player Bar ===
@@ -762,6 +792,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Add a fixed position Player Bar which displays Sitewide.', 'radio-station' ) : '',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Player Bar Height ---
@@ -778,6 +809,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Set the height of the Sitewide Player Bar in pixels.', 'radio-station' ) : '',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Responsive Mode ---
@@ -793,7 +825,9 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Player Bar responsive mode for mobile overflow sections.', 'radio-station' ) : '',
+			'docs'    => 'player/pro-player-bar-responsive-mode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Fade In Player Bar ---
@@ -809,19 +843,22 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Continuous Playback ---
 		// 2.4.0.1: fix for missing value field
 		'player_bar_continuous' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Continuous Playback', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
-			'helper'  => $admin ? __( 'Uninterrupted Sitewide Bar playback while user is navigating between pages! Pages are loaded in background and faded in while Player Bar persists.', 'radio-station' ) . ' <a href="' . RADIO_STATION_DOCS_URL . 'player/#pro-continous-player-integration" target="_blank">' . __( 'Click here for setup notes.', 'radio-station' ) . '</a>' : '',
+			'helper'  => $admin ? __( 'Uninterrupted Sitewide Bar playback while user is navigating between pages! Pages are loaded in background and faded in while Player Bar persists.', 'radio-station' ) : '',
+			// . ' <a href="' . RADIO_STATION_DOCS_URL . 'player/#pro-continous-player-integration" target="_blank">' . __( 'Click here for setup notes.', 'radio-station' ) . '</a>' : '',
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'docs'    => 'player/pro-continuous-player-integration',
 		),
 
 		// --- [Pro/Player] Player Page Fade ---
@@ -836,7 +873,9 @@ function radio_station_plugin_options( $admin = false ) {
 			'helper'  => $admin ? __( 'Number of milliseconds over which to fade in new Pages (when continuous playback is enabled.) Use 0 for instant display.', 'radio-station' ) : '',
 			'tab'     => 'player',
 			'section' => 'bar',
+			'docs'    => 'player/pro-smooth-page-transitions',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Page Load Timeout ---
@@ -853,6 +892,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Page Load Prompt ---
@@ -872,6 +912,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Bar Player Text Color ---
@@ -883,6 +924,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Bar Player Background Color ---
@@ -895,12 +937,13 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Display Current Show ---
 		// 2.4.0.3: added for current show display
 		'player_bar_currentshow' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Display Current Show', 'radio-station' ) : '',
 			'value'   => 'yes',
 			'default' => 'yes',
@@ -908,6 +951,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Display the Current Show in the Player Bar.', 'radio-station' ) : '',
 			'pro'     => true,
+			'details' => '',
 		),
 		
 		// --- [Pro/Player] Show Meta ---
@@ -927,19 +971,22 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Show meta to display in the Player Bar.', 'radio-station' ) : '',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Display Metadata ---
 		// 2.4.0.3: added for now playing metadata display
 		'player_bar_nowplaying' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Display Now Playing', 'radio-station' ) : '',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'tab'     => 'player',
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Display the currently playing song in the Player Bar, if a supported metadata format is available. (Icy Meta, Icecast, Shoutcast 1/2, Current Playlist)', 'radio-station' ) : '',
+			'docs'    => 'player/pro-track-metadata',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Track Animation ---
@@ -957,7 +1004,9 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'How to animate the currently playing track display.', 'radio-station' ) : '',
+			'docs'    => 'player/pro-track-animation',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Metadata URL ---
@@ -970,13 +1019,15 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'player',
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Now playing metadata is normally retrieved via the Stream URL. Use this setting if you need to provide an alternative metadata location.', 'radio-station' ) : '',
+			'docs'    => 'player/pro-track-metadata',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Player] Store Track Metadata ---
 		// 2.5.6: added option to store stream
 		'player_store_metadata' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Store Track Metadata?', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -984,6 +1035,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'section' => 'bar',
 			'helper'  => $admin ? __( 'Save now playing track metadata in a separate database table for later use.', 'radio-station' ) : '',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Master Schedule Page ===
@@ -1001,7 +1053,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Automatic Schedule Display ---
 		'schedule_auto' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1045,7 +1097,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Schedule AJAX Load ---
 		// 2.5.10.1: added schedule AJAX load default
 		'schedule_ajax' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'AJAX Load?', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1056,7 +1108,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- [Pro/Plus] Schedule Switcher ---
 		'schedule_switcher' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'View Switching', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'yes',
@@ -1064,6 +1116,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'schedule',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Plus] Available Views ---
@@ -1085,12 +1138,13 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'schedule',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro/Plus] Time Spaced Grid View ---
 		// 2.4.0.4: added grid view time spacing option
 		'schedule_timegrid' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Time Spaced Grid', 'radio-station' ) : '',
 			'default' => '',
 			'value'   => 'yes',
@@ -1098,6 +1152,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'schedule',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- schedule start hour ---
@@ -1135,6 +1190,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'schedule',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Show Pages ===
@@ -1203,7 +1259,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// 2.3.3.6: added default to station phone option
 		// 2.5.18: moved from station section
 		'shows_phone' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'default' => '',
 			'value'   => 'yes',
 			'label'   => $admin ? __( 'Show Phone Default', 'radio-station' ) : '',
@@ -1215,7 +1271,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Text for Shows ---
 		// 2.5.18: add text number default to station text option
 		'shows_text' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'default' => '',
 			'value'   => 'yes',
 			'label'   => $admin ? __( 'Show Text Default', 'radio-station' ) : '',
@@ -1228,7 +1284,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// 2.3.3.8: added default to email address option
 		// 2.5.18: moved from station section
 		'shows_email' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'default' => '',
 			'value'   => 'yes',
 			'label'   => $admin ? __( 'Show Email Display', 'radio-station' ) : '',
@@ -1290,6 +1346,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'show',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Combined Team Tab ---
@@ -1309,12 +1366,13 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'show',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- Show Header Image ---
 		// 2.3.2: added plural to option label
 		'show_header_image' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Content Header Images', 'radio-station' ) : '',
 			'value'   => 'yes',
 			'default' => '',
@@ -1340,6 +1398,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'profile',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// ---- [Pro/Plus] Profile Section Layout ---
@@ -1355,6 +1414,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'profile',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Episode Pages ===
@@ -1374,6 +1434,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'episode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// ---- [Pro] Episode Section Layout ---
@@ -1389,6 +1450,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'episode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// ---- [Pro] Episode Player ---
@@ -1405,6 +1467,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'episode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Episode Player Theme ---
@@ -1422,11 +1485,12 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'episode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Use Latest Episode ---
 		'episode_use_latest' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Use Latest Episode', 'radio-station' ) : '',
 			'value'   => 'yes',
 			'default' => 'yes',
@@ -1434,6 +1498,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'pages',
 			'section' => 'episode',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// ==== Post Type Archives ===
@@ -1454,7 +1519,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Automatic Display ---
 		'show_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Show Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [shows-archive]' : '',
@@ -1487,7 +1552,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Automatic Display ---
 		'override_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Override Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [overrides-archive]' : '',
@@ -1498,7 +1563,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// ? --- Redirect Overrides Archive --- ?
 		// 'override_archive_override' => array(
 		// 	'label'   => $admin ? __( 'Redirect Overrides Archive', 'radio-station' ) : '',
-		// 	'type'    => 'checkbox',
+		// 	'type'    => 'toggle',
 		// 	'value'   => 'yes',
 		// 	'default' => '',
 		// 	'helper'  => $admin ? __( 'Redirect Custom Post Type Archive for Overrides to Overrides Archive Page.', 'radio-station' ) : '',
@@ -1520,7 +1585,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Automatic Display ---
 		'playlist_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Playlist Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [playlists-archive]' : '',
@@ -1531,7 +1596,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// ? --- Redirect Playlists Archive --- ?
 		// 'playlist_archive_override' => array(
 		// 	'label'   => $admin ? __( 'Redirect Playlists Archive', 'radio-station' ) : '',
-		// 	'type'    => 'checkbox',
+		// 	'type'    => 'toggle',
 		// 	'value'   => 'yes',
 		// 	'default' => '',
 		// 	'helper'  => $admin ? __( 'Redirect Custom Post Type Archive for Playlists to Playlist Archive Page.', 'radio-station' ) : '',
@@ -1550,19 +1615,21 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'archives',
 			'section' => 'posttypes',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Automatic Display ---
 		// 2.5.8: added episodes archive automatic display option
 		'episode_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Episode Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [episodes-archive]' : '',
 			'tab'     => 'archives',
 			'section' => 'posttypes',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Team Archive Page ---
@@ -1576,6 +1643,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'archives',
 			'section' => 'posttypes',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- [Pro] Automatic Display ---
@@ -1594,6 +1662,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'archives',
 			'section' => 'posttypes',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Taxonomy Archives ===
@@ -1613,7 +1682,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Automatic Display ---
 		'genre_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Genre Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [genres-archive]' : '',
@@ -1624,7 +1693,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// ? --- Redirect Genres Archives --- ?
 		// 'genre_archive_override' => array(
 		//  'label'   => $admin ? __( 'Redirect Genres Archive', 'radio-station' ) : '',
-		//	'type'    => 'checkbox',
+		//	'type'    => 'toggle',
 		//	'value'   => 'yes',
 		//	'default' => '',
 		//	'helper'  => $admin ? __( 'Redirect Taxonomy Archive for Genres to Genres Archive Page.', 'radio-station' ) : '',
@@ -1648,7 +1717,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// 2.3.3.9: added language archive automatic page
 		'language_archive_auto' => array(
 			'label'   => $admin ? __( 'Automatic Display', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => 'yes',
 			'helper'  => $admin ? __( 'Replaces selected page content with default Language Archive. Alternatively customize display using the shortcode:', 'radio-station' ) . ' [languages-archive]' : '',
@@ -1659,7 +1728,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// ? --- Redirect Languages Archives --- ?
 		// 'language_archive_override' => array(
 		//  'label'   => $admin ? __( 'Redirect Genres Archive', 'radio-station' ) : '',
-		//	'type'    => 'checkbox',
+		//	'type'    => 'toggle',
 		//	'value'   => 'yes',
 		//	'default' => '',
 		//	'helper'  => $admin ? __( 'Redirect Taxonomy Archive for Languages to Languages Archive Page.', 'radio-station' ) : '',
@@ -1702,7 +1771,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Combined Template Method ---
 		'show_template_combined' => array(
 			'label'   => $admin ? __( 'Combined Method', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => '',
 			'helper'  => $admin ? __( 'Advanced usage. Use both a custom template AND content filtering for a Show. (Not compatible with Legacy templates.)', 'radio-station' ) : '',
@@ -1730,7 +1799,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- Combined Template Method ---
 		'playlist_template_combined' => array(
 			'label'   => $admin ? __( 'Combined Method', 'radio-station' ) : '',
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'value'   => 'yes',
 			'default' => '',
 			'helper'  => $admin ? __( 'Advanced usage. Use both a custom template AND content filtering for a Playlist. (Not compatible with Legacy templates.)', 'radio-station' ) : '',
@@ -1743,7 +1812,7 @@ function radio_station_plugin_options( $admin = false ) {
 		// --- AJAX Loading ---
 		// 2.3.3: fix to value of value key
 		'ajax_widgets' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'AJAX Load Widgets?', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1754,7 +1823,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- [Pro/Plus] Dynamic Reloading ---
 		'dynamic_reload' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Dynamic Reloading?', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1762,12 +1831,13 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'widgets',
 			'section' => 'loading',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// --- Convert User Show Times ---
 		// 2.5.18: fix to remove incorrect pro flag on free feature
 		'convert_show_times' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Convert Show Times', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1778,7 +1848,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- [Pro/Plus] Timezone Switching ---
 		'timezone_switching' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'User Timezone Switching', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1786,6 +1856,7 @@ function radio_station_plugin_options( $admin = false ) {
 			'tab'     => 'widgets',
 			'section' => 'loading',
 			'pro'     => true,
+			'details' => '',
 		),
 
 		// === Roles / Capabilities / Permissions  ===
@@ -1822,7 +1893,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Author Role Capabilities ---
 		'add_author_capabilities' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Add to Author Capabilities', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1833,7 +1904,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// --- Editor Role Capabilities ---
 		'add_editor_capabilities' => array(
-			'type'    => 'checkbox',
+			'type'    => 'toggle',
 			'label'   => $admin ? __( 'Add to Editor Capabilities', 'radio-station' ) : '',
 			'default' => 'yes',
 			'value'   => 'yes',
@@ -1844,7 +1915,7 @@ function radio_station_plugin_options( $admin = false ) {
 
 		// ? --- Disallow Shift Changes --- ?
 		// 'disallow_shift_changes' => array(
-		// 	'type'    => 'checkbox',
+		// 	'type'    => 'toggle',
 		// 	'label'   => $admin ? __( 'Disallow Shift Changes', 'radio-station' ) : '',
 		// 	'default' => array(),
 		// 	'options' => array(
