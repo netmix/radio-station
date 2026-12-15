@@ -1496,9 +1496,9 @@ function radio_station_onboarding_styles() {
 	}
 
 	// --- settings page header ---
-	$css .= ".plugin-settings-page-icon {height: 100px; width: auto;}
-	.plugin-settings-page-version {float: right; margin: 5px 0;}
-	.plugins-settings-page-subtitle {float: right; font-size: 12px; margin-bottom: 5px;}
+	$css .= ".plugin-settings-page-icon {height: 90px; width: auto;}
+	.plugin-settings-page-version {display: none; float: right; margin: 5px 0;}
+	.plugins-settings-page-subtitle {display: none; float: right; font-size: 12px; margin-bottom: 5px;}
 	.plugin-settings-page-author a, .plugin-settings-page-author a:hover {color: var(--rs-brand);}
 	.plugin-settings-page-links a, .plugin-settings-page-links a:hover {color: var(--rs-brand); font-size: 14px; padding: 0 7px;}
 	" . "\n";

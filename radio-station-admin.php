@@ -19,8 +19,8 @@ if ( !defined( 'ABSPATH' ) ) exit;
 // - Content Overview Page
 // - Dashboard Cards Panel
 // - Upgrade to Pro Table
-// - AJAX: Toggle Ping Setting
 // - AJAX: Freemius Optin
+// - AJAX: Toggle Setting
 // - Admin Notices Boxer
 // === Admin Menu ===
 // - Settings Page Capability Check
@@ -179,6 +179,17 @@ function radio_station_admin_settings_scripts() {
 			radio_cookie.set('dashboard_panels', panels);
 		} else {radio_cookie.delete('dashboard_panels');}
 	}" . "\n";
+
+	// --- toggle data API ---
+	echo "function radio_data_api() {
+		checkbox = document.getElementById('data-api');
+		checkbox.setAttribute('disabled','disabled');
+		checkbox.parentNode.setAttribute('style','opacity:0.5');
+		if (checkbox.checked == '1') {checked = '0'} else {checked = '1';}
+		url = ajaxurl+'?action=radio_toggle_setting&setting=enable_data_routes&id=data-api&checked='+checked;
+		document.getElementById('data-api-frame').src = url;
+		return false;
+	}" . "\n";
 	
 	// --- toggle netmix ping ---
 	echo "function radio_netmix_ping() {
@@ -186,7 +197,7 @@ function radio_station_admin_settings_scripts() {
 		checkbox.setAttribute('disabled','disabled');
 		checkbox.parentNode.setAttribute('style','opacity:0.5');
 		if (checkbox.checked == '1') {checked = '0'} else {checked = '1';}
-		url = ajaxurl+'?action=radio_netmix_ping_setting&checked='+checked;
+		url = ajaxurl+'?action=radio_toggle_setting&setting=ping_netmix_directory&id=netmix-ping&checked='+checked;
 		document.getElementById('netmix-ping-frame').src = url;
 		return false;
 	}" . "\n";
@@ -370,7 +381,7 @@ function radio_station_plugin_page_meta_menu() {
 	// --- meta menu styles ---
 	echo '<style>.rs-meta-menu {margin-bottom: 20px;}
 	.meta-menu-item {
-		display: inline-block; margin-right: 30px; padding: 8px 16px; cursor: pointer;
+		display: inline-block; margin-right: 60px; padding: 8px 16px; cursor: pointer;
 		color: #1d1d1d;	font-size: 18px; font-weight: bold; font-variant: small-caps;	
 		background: var(--rs-white); border: 1px solid var(--rs-border); border-radius: var(--rs-radius-lg); box-shadow: var(--rs-shadow-sm);
 	}
@@ -390,7 +401,7 @@ function radio_station_plugin_page_meta_menu() {
 		if ( ( '' == $subpage ) || ( 'dashboard' == $subpage ) ) {
 			echo ' active';
 		}
-		echo '" onclick="radio_subpage(\'dashboard\');">' . esc_html( __( 'Dashboard', 'radio-station' ) ) . '</li>' . "\n";
+		echo '" onclick="radio_subpage(\'dashboard\');">' . esc_html( __( 'Station Dashboard', 'radio-station' ) ) . '</li>' . "\n";
 
 		// --- content overview ---
 		echo '<li id="meta-menu-item-content" class="meta-menu-item';
@@ -400,11 +411,11 @@ function radio_station_plugin_page_meta_menu() {
 		echo '" onclick="radio_subpage(\'content\');">' . esc_html( __( 'Content Overview', 'radio-station' ) ) . '</li>' . "\n";
 
 		// --- schedule editor ---
-		echo '<li id="meta-menu-item-schedule" class="meta-menu-item';
+		/* echo '<li id="meta-menu-item-schedule" class="meta-menu-item';
 		if ( 'schedule' == $subpage ) {
 			echo ' active';
 		}
-		echo '" onclick="radio_subpage(\'schedule\');">' . esc_html( __( 'Schedule Editor', 'radio-station' ) ) . '</li>' . "\n";
+		echo '" onclick="radio_subpage(\'schedule\');">' . esc_html( __( 'Schedule Editor', 'radio-station' ) ) . '</li>' . "\n"; */
 
 		// --- plugin settings ---
 		echo '<li id="meta-menu-item-settings" class="meta-menu-item';
@@ -456,7 +467,7 @@ function radio_station_plugin_page_subpages() {
 	echo '</div>' . "\n";
 
 	// --- schedule editor subpage ---
-	echo '<div id="rs-subpage-schedule" class="rs-subpage"';
+	/* echo '<div id="rs-subpage-schedule" class="rs-subpage"';
 	if ( 'schedule' != $subpage ) {
 		echo ' style="display:none;"';
 	}
@@ -474,7 +485,7 @@ function radio_station_plugin_page_subpages() {
 			// --- upgrade table blurb ---
 			radio_station_upgrade_table();
 		}
-	echo '</div>' . "\n";
+	echo '</div>' . "\n"; */
 
 }
 
@@ -539,15 +550,16 @@ function radio_station_dashboard_panel() {
 	$anonymous = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_anonymous() );
 	$registered = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_registered() );
 	$opted = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_tracking_allowed() );
+	$pending = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_pending_activation() );
 	// $connected = ( is_object( $radio_station_freemius ) && $radio_station_freemius->has_api_connectivity() );
 	$paying = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_paying() );
 	$trial = ( is_object( $radio_station_freemius ) && $radio_station_freemius->is_trial() );
-	
+
 	// --- get user states ---
 	$user_id = get_current_user_id();
 	$welcome = ( isset( $_REQUEST['welcome'] ) && ( 'true' == sanitize_text_field( $_REQUEST['welcome'] ) ) );
 	$states = isset( $_COOKIE['radio_dashboard_panels'] ) ? explode( ',', $_COOKIE['radio_dashboard_panels'] ) : false;
-	if ( !$states ) {
+	if ( !$states || ( '' == $states ) ) {
 		$states = array( 'upgrade', 'plugins', 'listing', 'addons', 'offers', 'newsletter' );
 	}
 	if ( $welcome ) {
@@ -674,7 +686,7 @@ function radio_station_dashboard_panel() {
 			echo ' ' . esc_html( __( 'Documentation', 'radio-station' ) );
 		echo '</div>' . "\n";
 		
-		echo '<div id="rs-subpanel-quickstart" class="rs-subpanel-card" style="height: 200px; overflow-y: scroll;">' . "\n";
+		echo '<div id="rs-subpanel-quickstart" class="rs-subpanel-card" style="height: 300px; overflow-y: scroll;">' . "\n";
 	 
 			// --- maybe output quickstart ---
 			if ( $welcome ) {
@@ -975,51 +987,190 @@ function radio_station_dashboard_panel() {
 		echo '<div id="rs-subpanel-listing" class="rs-subpanel-card">' . "\n";
 
 			$listing = get_option( 'rs_listing_status' );
-
 			echo '<table class="rs-subtable">';
+
+				// --- add listing row ---
 				echo '<tr>';
 
-					// --- streamseek directory logo ---
-					$streamseek_logo_url = plugins_url( 'images/streamseek-logo.png', RADIO_STATION_FILE );
+					echo '<td width="500">';
+						// --- listing subheading ---
+						echo '<div class="rs-subheading" style="font-size:20px;">';
+						echo '<div class="rs-subheading" style="font-size:20px;">';
+							echo esc_html( __( 'Add your Free Station Listing on', 'radio-station' ) ) . ' ';
+						echo '</div>' . "\n";
+					echo '</td><td width="30"></td><td width="220"></td>';
+					
+				echo '</tr><tr>';
+						
+					// --- streamseek directory ---
+					$streamseek_logo_url = plugins_url( 'images/streamseek-header.png', RADIO_STATION_FILE );
 					echo '<td>';
+
+						// --- streamseek logo ---
 						echo '<a href="' . esc_url( RADIO_STATION_NETMIX_DIR ) . '" target="_blank">';
-							echo '<img src="' . esc_url( $streamseek_logo_url ) . '" width="128" height="128">';
+							echo '<img src="' . esc_url( $streamseek_logo_url ) . '">';
 						echo '</a>';
+
+						// --- explainer subtitle ---
+						echo '<div style="text-align:center; font-size:14px;">' . esc_html( __( 'Netmix.Com\'s Online Radio Station Directory', 'radio-station' ) ) . '</div>' . "\n";
+
 					echo '</td>' . "\n";
 				
 					echo '<td width="30"></td><td>';
 
-						// --- Netmix directory explainer ---
-						echo '<div class="rs-subheading">';
-							echo esc_html( __( 'Get your Station listed for Free at', 'radio-station' ) ) . ' ';
-							echo '<b>' . esc_html( __( 'StreamSeek', 'radio-station' ) ) . '</b><br>';
-						echo '</div>' . "\n";
-
-						echo '<div style="text-align:center;">' . esc_html( __( 'Online Radio Station Directory by Netmix', 'radio-station' ) ) . '&reg;</div><br>' . "\n";
-
-						// --- listing requirement ---
-						echo '<div>';
-							echo '<b>' . esc_html( __( 'Requirements', 'radio-station' ) ) . '</b>: ';
-
-							if ( ( isset( $settings['enable_data_routes'] ) && ( 'yes' == $settings['enable_data_routes'] ) )
-							  || ( isset( $settings['enable_data_feeds'] ) && ( 'yes' == $settings['enable_data_feeds'] ) ) ) {
-								echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
-							} else {
-								echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
-							}
-							echo ' ' . esc_html( __( 'Data API Enabled', 'radio-station' ) ) . ' ';
+						// --- requirements subheading ---
+						echo '<b>' . esc_html( __( 'Requirements', 'radio-station' ) ) . '</b>:';
 						
-							if ( isset( $settings['streaming_url'] ) && ( '' != $settings['streaming_url'] ) ) {
-								echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
-							} else {
-								echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
-							}
-							echo ' ' . esc_html( __( 'Valid Stream URL', 'radio-station' ) );
+						// --- stream URL ---
+						$stream_url = 'https://netmix.com/stream-validator/';
+						echo '<table style="font-size:14px;"><tr>';
+							echo '<td>';
+								if ( isset( $settings['streaming_url'] ) && ( '' != $settings['streaming_url'] ) ) {
+									echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
+									$streaming_url = $settings['streaming_url'];
+									$stream_url = add_query_arg( 'url', $streaming_url, $stream_url );
+								} else {
+									echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
+								}
+								echo ' ' . esc_html( __( 'Stream URL', 'radio-station' ) );
+							echo '</td>' . "\n";
 
+							// --- stream validator link ---
+							echo '<td width="10"></td><td>';
+								echo '<a href="' . esc_url( $stream_url ) . '" target="_blank">';
+									echo esc_html( __( 'Validator', 'radio-station' ) );
+								echo '</a> <span class="dashicons dashicons-external"></a>' . "\n";
+							echo '</td>' . "\n";
+						echo '</tr>' . "\n";
+
+						// --- data API status icon ---
+						echo '<tr>';
+							echo '<td>';
+								if ( ( isset( $settings['enable_data_routes'] ) && ( 'yes' == $settings['enable_data_routes'] ) )
+								  || ( isset( $settings['enable_data_feeds'] ) && ( 'yes' == $settings['enable_data_feeds'] ) ) ) {
+									echo '<span class="dashicons progress-icon progress-tick dashicons-yes-alt"></span>';
+								} else {
+									echo '<span class="dashicons progress-icon progress-cross dashicons-dismiss"></span>';
+								}
+								echo ' ' . esc_html( __( 'Data API', 'radio-station' ) ) . ' ';
+							echo '</td>' . "\n";
+
+							// --- data API setting toggle ---
+							echo '<td width="10"></td><td>';
+								echo '<label for="data-api" class="setting setting-toggle" style="display: inline-block;"  onclick="return radio_data_api();">' . "\n";
+									echo '<input type="checkbox" value="yes" name="data-api" id="data-api" onclick="return false;"';
+									if ( 'yes' == $settings['enable_data_routes'] ) {
+										echo ' checked="checked"';
+									}
+									echo '><span class="setting-slider round"></span>' . "\n";
+								echo '</label>' . "\n";
+								echo ' <div class="toggle-setting-label" onclick="return radio_data_api();">' . esc_html( __( 'Enable', 'radio-station' ) ) . '</div>';
+							echo '</td>'. "\n";
+						echo '</tr></table>';
+
+					echo '</td>' . "\n";
+					
+				echo '</tr>';
+
+				// --- row spacer ---
+				echo '<tr height="20"><td></td></tr>' . "\n";
+
+				// --- listing review row ---
+				echo '<tr>';
+
+					echo '<td>';
+						// --- review submit subheading ---
+						echo '<div class="rs-subheading">';
+							echo '<span class="rs-number-step">1</span> &nbsp; ';
+							echo esc_html( __( 'Submit your Station for Review', 'radio-station' ) );
 						echo '</div>' . "\n";
+					echo '</td>';
+					
+					echo '<td width="30"></td><td>';
+						
+						// --- status label ---
+						echo '<span id="netmix-listing-label"';
+						if ( !$listing || !is_array( $listing ) ) {
+							echo ' style="display: none;"';
+						}						
+						echo '>';
+							echo esc_html( __( 'Status', 'radio-station' ) ) . ':';
+						echo '</span> &nbsp; ' . "\n";
 
+						// --- status display ---
+						$status_class = 'rs-status-button';
+						if ( $listing && is_array( $listing ) ) {
+							if ( $listing['status'] && $listing['featured'] ) {
+								$status_class .= ' featured';
+							} elseif ( $listing['status'] ) {
+								$status_class .= ' active';
+							} else {
+								$status_class .= ' pending';
+							}
+						}
+						echo '<button id="netmix-listing-status" class="' . esc_attr( $status_class ) . '"';
+						if ( !$listing || !is_array( $listing ) ) {
+							echo ' style="display: none;"';
+						}
+						echo '>';
+						if ( $listing && is_array( $listing ) ) {
+							if ( $listing['status'] && $listing['featured'] ) {
+								echo esc_html( __( 'Featured', 'radio-station' ) );
+							} elseif ( $listing['status'] ) {
+								echo esc_html( __( 'Active', 'radio-station' ) );
+							} else {
+								echo esc_html( __( 'Pending', 'radio-station' ) );
+							}
+						} else {
+							echo esc_html( __( 'Inactive', 'radio-station' ) );
+						}
+						echo '</button>' . "\n";
+					
+					echo '</td>';
+					
+				echo '</tr><tr>';
+
+					echo '<td>';
+
+						// --- schedule for review note ---
+						echo esc_html( __( 'New installations are scheduled for review after 30 days.', 'radio-station' ) ) . '<br>';
+						echo esc_html( __( 'But you can request a review any time if your site is ready.', 'radio-station' ) );
+
+					echo '</td><td width="30"></td><td>';
+
+						// --- request review button ---
+						$request_url = add_query_arg( 'action', 'radio_send_review_request', admin_url( 'admin-ajax.php' ) );
+						echo '<a href="' . esc_url( $request_url ) . '" target="submit-review-frame">';
+							echo '<button id="submit-review-button" class="button button-secondary settings-button"';
+							if ( ( 'yes' != $settings['enable_data_routes'] ) || ( '' == $settings['streaming_url'] ) ) {
+								echo ' disabled="disabled" title="' . esc_attr( __( 'Please complete listing requirements first.', 'radio-station' ) ) . '" onclick="alert(this.title); return false;"';
+							}							
+							echo '>';
+								echo '<span class="dashicons dashicons-visibility"></span> ';
+								echo esc_html( __( 'Request Review', 'radio-station' ) );
+							echo '</button>' . "\n";
+						echo '</a>' . "\n";
+					echo '</td>' . "\n";
+
+				echo '</tr>' . "\n";
+
+				// --- listing position row ---
+				echo '<tr>';
+
+					echo '<td>';
+						// --- listing position subheading ---
+						echo '<div class="rs-subheading">';
+							echo '<span class="rs-number-step">2</span> &nbsp; ';
+							echo esc_html( __( 'Improve Your Listing Position', 'radio-station' ) ) . ' ';
+						echo '</div>' . "\n";
+					echo '</td>';
+				echo '</tr>';
+				
+				echo '<tr>';
+					echo '<td>';
+	
 						// --- listing position note ---
-						echo '<div style="margin-top:10px;">';
+						echo '<div>';
 							echo esc_html( __( 'Listing position is affected by completeness.', 'radio-station' ) );
 							echo ' ' . esc_html( __( 'We encourage you to provide full station data.', 'radio-station' ) );
 							echo ' ' . esc_html( __( 'Please check', 'radio-station' ) ) . ':';
@@ -1115,40 +1266,8 @@ function radio_station_dashboard_panel() {
 							echo '</li>' . "\n";
 						}
 						echo '</ul>' . "\n";
-						
-					echo '</td><td width="30"></td><td style="vertical-align: top;">';
 
-						// --- listing status ---
-						echo '<div style="height:65px; width:100%; text-align:center;">' . "\n";
-							// --- status label ---
-							/* echo '<div id="netmix-status-label"';
-							if ( !$listing || !is_array( $listing ) ) {
-								echo ' style="display: none;"';
-							}						
-							echo '>';
-								echo esc_html( __( 'Status', 'radio-station' ) ) . ':';
-							echo '</div>' . "\n";
-
-							// --- listing status ---
-							echo '<div id="netmix-listing-status"><b>';
-							if ( $listing && is_array( $listing ) ) {
-								if ( $listing['status'] && $listing['featured'] ) {
-									echo esc_html( __( 'Featured', 'radio-station' ) );
-								} elseif ( $listing['status'] ) {
-									echo esc_html( __( 'Active', 'radio-station' ) );
-								} else {
-									echo esc_html( __( 'Pending', 'radio-station' ) );
-								}
-							}
-							echo '</b></div>' . "\n"; */
-						echo '</div>' . "\n";
-
-						// --- stream validator link ---
-						echo '<div>';
-							echo '<a href="https://netmix.com/stream-validator/" target="_blank">';
-								echo esc_html( __( 'Stream Validator', 'radio-station' ) );
-							echo '</a> <span class="dashicons dashicons-external"></a>' . "\n";
-						echo '</div><br>' . "\n";
+					echo '</td><td width="30"></td><td>';
 
 						// --- manage listing link ---
 						$listing_url = RADIO_STATION_NETMIX_DIR . 'station-listing/';
@@ -1157,103 +1276,63 @@ function radio_station_dashboard_panel() {
 								echo esc_html( __( 'Manage Your Listing', 'radio-station' ) );
 							echo '</a> <span class="dashicons dashicons-external"></span>';
 						echo '</div><br>' . "\n";
+							
+						// --- data settings ---
+						echo '<div style="margin-bottom:5px; font-size:14px;">' . esc_html( __( 'Send Data Updates', 'radio-station' ) ) . '</div>' . "\n";
 
 						// --- ping setting toggle ---
-						// if ( $listing || is_array( $listing ) ) {
-							echo '<div>';						
-								echo '<div style="margin-bottom:5px;">' . esc_html( __( 'Netmix Data Updates', 'radio-station' ) ) . '</div>' . "\n";
-								echo '<label for="netmix-ping" class="setting setting-toggle" style="display: inline-block;"  onclick="return radio_netmix_ping();">' . "\n";
-									echo '<input type="checkbox" value="yes" name="netmix-ping" id="netmix-ping" onclick="return false;"';
-									if ( 'yes' == $settings['ping_netmix_directory'] ) {
-										echo ' checked="checked"';
-									}
-									echo '><span class="setting-slider round"></span>' . "\n";
-								echo '</label>' . "\n";
-								echo ' <div class="netmix-ping-label" onclick="return radio_netmix_ping();">' . esc_html( __( 'Enable Pings', 'radio-station' ) ) . '</div>';
-							echo '</div>' . "\n";
-						// }
-
-					echo '</td></tr>' . "\n";
-
-					// --- listing review row ---
-					echo '<tr><td align="center">';
-
-						// --- status label ---
-						echo '<div id="netmix-status-label"';
-						if ( !$listing || !is_array( $listing ) ) {
-							echo ' style="display: none;"';
-						}						
-						echo '>';
-							echo esc_html( __( 'Status', 'radio-station' ) ) . ':';
-						echo '</div>' . "\n";
-
-						// --- listing status ---
-						echo '<div id="netmix-listing-status"><b>';
-						if ( $listing && is_array( $listing ) ) {
-							if ( $listing['status'] && $listing['featured'] ) {
-								echo esc_html( __( 'Featured', 'radio-station' ) );
-							} elseif ( $listing['status'] ) {
-								echo esc_html( __( 'Active', 'radio-station' ) );
-							} else {
-								echo esc_html( __( 'Pending', 'radio-station' ) );
+						echo '<label for="netmix-ping" class="setting setting-toggle" style="display: inline-block;"  onclick="return radio_netmix_ping();">' . "\n";
+							echo '<input type="checkbox" value="yes" name="netmix-ping" id="netmix-ping" onclick="return false;"';
+							if ( 'yes' == $settings['ping_netmix_directory'] ) {
+								echo ' checked="checked"';
 							}
-						}
-						echo '</b></div>' . "\n";
-					
-					echo '</td><td width="20"></td><td>';
-					
-						// --- schedule for review note ---
-						echo esc_html( __( 'New installations are scheduled for review after 30 days.', 'radio-station' ) ) . '<br>';
-						echo esc_html( __( 'But you can request a review any time if your site is ready.', 'radio-station' ) );
+							echo '><span class="setting-slider round"></span>' . "\n";
+						echo '</label>' . "\n";
+						echo ' <div class="toggle-setting-label" onclick="return radio_netmix_ping();">' . esc_html( __( 'Enable Pings', 'radio-station' ) ) . '</div>';
 
-					echo '</td><td width="20"></td><td align="center">';
-
-						// --- Request Review button ---
-						$request_url = add_query_arg( 'action', 'radio_send_review_request', admin_url( 'admin-ajax.php' ) );			
-						echo '<a href="' . esc_url( $request_url ) . '" target="submit-review-frame">';
-							echo '<button class="button button-secondary settings-button">';
-								echo '<span class="dashicons dashicons-visibility"></span> ';
-								echo esc_html( __( 'Request Review', 'radio-station' ) );
-							echo '</button>' . "\n";
-						echo '</a>' . "\n";
-					
-					echo '</td>';
+					echo '</td>' . "\n";
 				echo '</tr>' . "\n";
 
-			echo '</table><br>' . "\n";
+				// --- featured listing row ---
+				echo '<tr>';
 
-			// --- Featured listing blurb ---
-			echo '<table class="rs-subtable" style="margin: 0 auto;">';
-				echo '<tr>' . "\n";
+					echo '<td>';
+						// --- featured listing subheading ---
+						echo '<div class="rs-subheading">';
+							echo '<span class="rs-number-step">3</span> &nbsp; ';
+							echo esc_html( __( 'Subscribe for a', 'radio-station' ) ) . ' ';
+							echo '<b>' . esc_html( __( 'Featured Listing', 'radio-station' ) ) . '</b>';
+						echo '</div>';
+					echo '</td>';
+					
+				echo '</tr><tr>';
+
 					echo '<td>';
 
-						echo '<div class="rs-subheading">' . esc_html( __( 'Increase your Station\'s visibility with a', 'radio-station' ) ) . ' ';
-						echo '<b>' . esc_html( __( 'Featured Listing', 'radio-station' ) ) . '</b>.</div>';
-						echo esc_html( __( 'Support Radio Station via Patreon and receive a highlighted directory listing.', 'radio-station' ) );
-						echo '<br>';
-						echo esc_html( __( 'Along with a Dofollow Backlink on Netmix.Com (30 year old authority domain!)', 'radio-station' ) );
+						// --- featured listing blurb ---
+						echo esc_html( __( 'Become a Patreon to receive a highlighted listing,', 'radio-station' ) ) . ' ';
+						echo esc_html( __( 'along with a Dofollow Backlink on Netmix.Com (30 year old authority domain!)', 'radio-station' ) );
 
 					echo '</td>' . "\n";
 
-					// --- Patreon support button ---
-					echo '<td width="30"></td><td align="center" style="vertical-align: middle;">';
-					if ( $listing && isset( $listing['featured'] ) && $listing['featured'] ) {
-						// TODO: maybe display offer listing expiry
-						echo '<div class="rs-subheading">' . esc_html( __( 'Featured Listing Active', 'radio-station' ) ) . '</div>' . "\n";
-						echo '<b>' . esc_html( __( 'Thank you for your Patronage.', 'radio-station' ) ) . '</b>';
-					} else {
-						$button = radio_station_patreon_button( 'radiostation' );
-						$allowed = radio_station_allowed_html( 'button', 'patreon' );
-						echo wp_kses( $button, $allowed );
-					}
+					echo '<td width="30"></td><td>';
+						// --- Patreon support button ---
+						if ( $listing && isset( $listing['featured'] ) && $listing['featured'] ) {
+							// TODO: maybe display trial offer listing expiry date
+							echo '<div class="rs-subheading"><b>' . esc_html( __( 'Featured Listing Active', 'radio-station' ) ) . '</b></div>' . "\n";
+							echo '<b>' . esc_html( __( 'Thank you for your Patronage.', 'radio-station' ) ) . '</b>';
+						} else {
+							$button = radio_station_patreon_button( 'radiostation' );
+							$allowed = radio_station_allowed_html( 'button', 'patreon' );
+							echo wp_kses( $button, $allowed );
+						}
 					echo '</td>' . "\n";
 				echo '</tr>' . "\n";				
 			echo '</table>' . "\n";
 
-			// --- toggle netmix ping frame ---
-			echo '<iframe src="javascript:void(0);" id="netmix-ping-frame" name="netmix-ping-frame" style="display:none;"></iframe>' . "\n"; 
-
-			// --- submit request frame ---
+			// --- toggle settings frames ---
+			echo '<iframe src="javascript:void(0);" id="data-api-frame" name="data-api-frame" style="display:none;"></iframe>' . "\n";
+			echo '<iframe src="javascript:void(0);" id="netmix-ping-frame" name="netmix-ping-frame" style="display:none;"></iframe>' . "\n";
 			echo '<iframe src="javascript:void(0);" name="submit-review-frame" style="display:none;"></iframe>' . "\n"; 
 		
 		echo '</div>' . "\n";
@@ -1346,26 +1425,49 @@ function radio_station_dashboard_panel() {
 	.rs-panel-card.active .dashicons-arrow-down {display: inline-block;}
 	.rs-panel-card.active .dashicons-arrow-right {display: none;}
 	a.pluginlink {color: var(--rs-brand);}
-	.netmix-ping-label {font-size: 12px; display: inline-block; margin-left: 5px;}
+	.toggle-setting-label {font-size: 12px; display: inline-block; margin-left: 5px;}
 	#netmix-listing-status {color: var(--rs-brand);}
-	.rs-plugin-table, .rs-plugin-table td {padding: 5px 10px;}
+	.rs-plugin-table td {padding: 5px 10px;}
 	.rs-plugin-table .plugin-name {font-size: 15px;}
 	.rs-panel-card .button span {color: var(--rs-brand) !important; font-size: 18px; line-height: 18px !important; vertical-align: middle !important; margin-right: 5px;}
-	.rs-subheading {font-size: 16px; line-height: 32px; color: var(--rs-brand); text-align: center;}
+	.rs-subheading {font-size: 18px; line-height: 32px; color: var(--rs-brand);}
+	.rs-subheading.center {text-align: center;}
 	.rs-subtable td {vertical-align: top;}
-	.rs-subtable .rs-subsettings {font-size:12px;}
-	.rs-subtable .rs-subsettings li {display: inline-block; width: 125px;}
-	.rs-subtable .rs-subsettings span {font-size: 13px;}
+	.rs-subtable .rs-subsettings {font-size:12px; margin-bottom: 0;}
+	.rs-subtable .rs-subsettings li {display: inline-block; width: 125px; margin-bottom: 0;}
+	.rs-subtable .rs-subsettings span {font-size: 16px;}
 	.upgrade-button span.dashicons-unlock, .upgrade-button:hover span.dashicons-unlock {color: #FFF !important; line-height: 1 !important;}
-	.rs-benefits-table {font-size: 12px; margin-top: 5px; text-align: left;}
+	.rs-benefits-table {font-size: 13px; margin: 10px auto; text-align: left;}
 	.rs-benefits-table span.dashicons {color: #2e8540;}
 	.rs-subpage .upgrade-link {color: var(--rs-brand) !important; text-decoration: none;}
 	.rs-subpage .upgrade-link:hover {text-decoration: underline;}
 	.rs-subpage .dashicons-external {font-size: 13px; margin-left: -5px;}
 	.rs-subpage input:checked + .setting-slider {background-color: var(--rs-brand);}
 	.rs-subpage input:focus + .setting-slider {box-shadow: 0 0 1px var(--rs-brand);}
+	.rs-subpage span.dashicons-info {color: var(--rs-brand);}
+	.rs-number-step {color: #000; font-size: 14px; font-weight: bold; border-radius: 50%; padding: 0px 5px; border: 1px solid var(--rs-brand); background-color: var(--rs-brand-border);}
+	.rs-status-button {padding: 0px 5px; height: 30px; font-size: 14px; border-radius: var(--rs-radius); background-color: var(--rs-);}
+	.rs-status-button.featured, .rs-status-button.active {color: var(--rs-white) !important; background-color: var(--rs-brand) !important; border: 1px solid var(--rs-brand-border) !important;}
+	.rs-status-button.pending {color: var(--rs-brand) !important; background-color: var(--rs-brand-border) !important; border: 1px solid var(--rs-brand) !important;}
 	</style>' . "\n";
 	
+	// --- recheck panel states ---
+	echo "<script>jQuery(document).ready(function() {
+		params = new URLSearchParams(window.location.search);
+		welcome = (params.get('welcome') == 'true');
+		panels = radio_cookie.get('dashboard_panels');
+		if (panels != null) {
+			panels = panels.split(',');
+			if (welcome && !panels.includes('welcome')) {panels[panels.length] = 'docs';}
+			els = document.getElementsByClassName('rs-panel-card');
+			for (i = 0; i < els.length; i++) {
+				id = els[i].id.replace('rs-panel-','');
+				if (panels.includes(id)) {els[i].classList.add('active');}
+				else {els[i].classList.remove('active');}
+			}
+		}
+	});</script>";
+
 }
 
 // -------------------------
@@ -1384,9 +1486,10 @@ function radio_station_upgrade_table() {
 			echo '</a>';
 		echo '</td>' . "\n";
 		
-	echo '</td><td width="30"></td><td>';
+	echo '</td><td width="20"></td><td>';
 		
-		echo '<div class="rs-subheading">';
+		// --- Pro Upgrade heading ---
+		echo '<div class="rs-subheading center" style="font-size:20px;">';
 			echo esc_html( __( 'Unlock All Features', 'radio-station' ) );
 			echo ' ' . esc_html( __( 'with', 'radio-station' ) ) . ' ';
 			echo '<b>' . esc_html( __( 'Radio Station PRO', 'radio-station' ) ) . '</b>';
@@ -1395,8 +1498,10 @@ function radio_station_upgrade_table() {
 		// --- Pro benefits copy blurb ---
 		echo '<div style="text-align:center;">';
 
-			echo esc_html( __( 'All in One No Code CMS and Player Solution', 'radio-station' ) ) . '<br>';
-			echo esc_html( __( 'Comprehensive & Innovative Feature Upgrades', 'radio-station' ) );
+			echo '<div style="font-size: 14px; line-height: 21px;">';
+				echo esc_html( __( 'All in One No Code CMS and Player Solution', 'radio-station' ) ) . '<br>';
+				echo esc_html( __( 'Comprehensive & Innovative Feature Upgrades', 'radio-station' ) );
+			echo '</div>' . "\n";
 
 			// --- key benefits table ---
 			echo '<table class="rs-benefits-table">';
@@ -1413,7 +1518,7 @@ function radio_station_upgrade_table() {
 
 		echo '</div>' . "\n";
 	
-	echo '</td><td width="30"></td><td align="center" style="vertical-align: middle;">';
+	echo '</td><td width="20"></td><td align="center" style="vertical-align: middle;">';
 	
 		// --- upgrade button ---
 		$upgrade_url = radio_station_get_upgrade_url();
@@ -1468,54 +1573,76 @@ function radio_station_freemius_optin() {
 		// $anon = $radio_station_freemius->is_anonymous();
 		$registered = $radio_station_freemius->is_registered();
 		$opted = $radio_station_freemius->is_tracking_allowed();
-		if ( $registered && $opted ) {			
+		$pending = $radio_station_freemius->is_pending_activation();
+		if ( $registered && $opted ) {
 			$message = __( 'Opted in successfully.', 'radio-station' );
-			$success = true;
+			echo "<script>";
+				echo "parent.document.getElementById('freemius-optin-button').innerHTML = '';";
+				echo "parent.document.getElementById('freemius-optin-status').innerHTML = '';";
+			echo "</script>";
+		} elseif ( $pending ) {
+			$message = __( 'Opt in pending. Please confirm your email.', 'radio-station' );
+			echo "<script>";
+				echo "parent.document.getElementById('freemius-optin-button').innerHTML = '';";
+				echo "parent.document.getElementById('freemius-optin-status').innerHTML = 'Pending';";
+			echo "</script>";
 		} else {
 			$message = __( 'Opt in failed. Try again from Plugins page.', 'radio-station' );
-			$success = false;
 		}
 
 	} else {
 		$message = __( 'Optin failed. Freemius not found.', 'radio-station' );
-		$success = false;
 	}
 	
-	// --- 
-	echo "<script>";
-	if ( $success ) {
-		echo "parent.document.getElementById('freemius-optin-button').innerHTML = '';";
-		echo "parent.document.getElementById('freemius-optin-status').innerHTML = '';";
-	}
-	echo "alert('" . esc_js( $message ) . "');</script>";
+	// --- alert with message ---
+	echo "<script>alert('" . esc_js( $message ) . "');</script>";
 
 	exit;
 }
 
-// -------------------------
-// AJAX: Toggle Ping Setting
-// -------------------------
-add_action( 'wp_ajax_radio_netmix_ping_setting', 'radio_station_netmix_ping_setting' );
-function radio_station_netmix_ping_setting() {
+// --------------------
+// AJAX: Toggle Setting
+// --------------------
+add_action( 'wp_ajax_radio_toggle_setting', 'radio_station_toggle_setting' );
+function radio_station_toggle_setting() {
 	if ( !current_user_can( 'manage_options' ) ) {
 		exit;
 	}
+	$setting = sanitize_text_field( $_REQUEST['setting'] );
 	$checked = sanitize_text_field( $_REQUEST['checked'] );
-	$ping = ( '1' == $checked ) ? 'yes' : '';
-	
+	$el = sanitize_text_field( $_REQUEST['id'] );
+
+	$value = ( '1' == $checked ) ? 'yes' : '';
 	$settings = radio_station_get_settings( false );
-	$settings['ping_netmix_directory'] = $ping;
+	$settings[$setting] = $value;
 	update_option( 'radio_station', $settings );
 	
 	echo "<script>checked = " . esc_js( $checked ) . ";
-	checkbox = parent.document.getElementById('netmix-ping');
-	checkbox.removeAttribute('disabled'); checkbox.checked = checked;
-	checkbox.parentNode.removeAttribute('style');
+	checkbox = parent.document.getElementById('" . esc_js( $el ) . "');
+	if (checkbox) {
+		checkbox.removeAttribute('disabled'); checkbox.checked = checked;
+		checkbox.parentNode.removeAttribute('style');
+	}
 	/* mirror checkbox state to plugin settings */
 	els = parent.document.getElementsByTagName('input');
 	for (i = 0; i < els.length; i++) {
-		if (els[i].getAttribute('name') == 'rs_ping_netmix_directory') {els[i].checked = checked;}
-	}</script>" . "\n";
+		if (els[i].getAttribute('name') == 'rs_" . esc_js( $setting ) . "') {els[i].checked = checked;}
+	}" . "\n";
+	
+	// --- maybe enable submit review button ---
+	if ( 'enable_data_routes' == $setting ) {
+		echo "el = parent.getElementById('submit-review-button');" . "\n";
+		if ( ( '1' == $checked ) && ( '' != $settings['streaming_url'] ) ) {
+			echo "el.removeAttribute('disabled');" . "\n";
+			echo "el.removeAttribute('title');" . "\n";
+			echo "el.removeAttribute('onclick');" . "\n";
+		} else {
+			echo "el.setAttribute('disabled','disabled');" . "\n";
+			echo "el.setAttribute('title','" . esc_js( __( 'Please complete listing requirements first.', 'radio-station' ) ) . "');" . "\n";
+			echo "el.setAttribute('onclick','alert(this.title); return false;');" . "\n";
+		}
+	}
+	echo "</script>" . "\n";
 	
 	exit;
 }
@@ -1576,7 +1703,8 @@ function radio_station_send_review_request() {
 			$status_text = __( 'Inactive', 'radio-station' );
 		}
 		echo "parent.document.getElementById('netmix-listing-label').style.display = '';";
-		echo "parent.document.getElementById('netmix-listing-status').innerHTML = '<b>" . esc_js( $status_text ) . "</b>';";
+		echo "parent.document.getElementById('netmix-listing-status').style.display = '';";
+		echo "parent.document.getElementById('netmix-listing-status').innerHTML = '" . esc_js( $status_text ) . "';";
 	}
 	echo "alert('" . esc_js( $message ) . "');</script>" . "\n";
 
@@ -1773,9 +1901,9 @@ function radio_station_add_admin_menus() {
 		if ( ( 'radio-station' === $i ) || ( 'radio-content' === $i ) ) {
 			foreach ( $items as $j => $item ) {
 				switch ( $item[2] ) {
-					// - removes duplicate submenu item ---
+					// 2.7.3: change duplicate submenu item label
 					case 'radio-station':
-						unset( $submenu[$i] );
+						$submenu[$i][$j][0] = __( 'Dashboard', 'radio-station' );
 						break;
 					case 'add-show':
 						// 2.3.0: removed capability check as menu cap is already publish_shows
@@ -1814,8 +1942,10 @@ function radio_station_add_admin_menus() {
 			}
 		}
 	}
-	// echo '<span style="display: none;">Menu: ' . print_r( $menu, true ) . '</span>';
-	// echo '<span style="display: none;">Submenu: ' . print_r( $submenu, true ) . '</span>';
+	if ( RADIO_STATION_DEBUG ) {
+		echo '<span style="display: none;">Admin Menu: ' . print_r( $menu, true ) . '</span>';
+		echo '<span style="display: none;">Admin Submenu: ' . print_r( $submenu, true ) . '</span>';
+	}
 
 }
 
